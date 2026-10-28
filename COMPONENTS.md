@@ -36,6 +36,13 @@ forgot shipped a button that looked real and did nothing.
 plain document, the panel body in a dashboard shell. It asks nothing of the
 page but a place to stand.
 
+It reaches out to the edges of a page padded like `UContainer` (1rem, 1.5rem
+from `sm`, 2rem from `lg`) and pulls itself up by 1.5rem, so a container with
+`pt-6` puts it flush under the header. A page padded otherwise sets
+`--basekit-page-bar-inset`. The 1.5rem below the rule are the bar's own; put
+the bar outside a `gap-*` grid, or the gaps add up. On a narrow screen the
+actions wrap to a second line instead of pushing the page sideways.
+
 ```vue
 <!-- an editor -->
 <BaseKitPageBar :title="role.name" :pending="saving" :error="error" @action="save">
