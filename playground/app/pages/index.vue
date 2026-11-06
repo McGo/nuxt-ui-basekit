@@ -17,6 +17,10 @@ const icon = ref('i-lucide-book-open')
 const record = ref<number | null>(2)
 const markdown = ref('Ships **twice a week**. See the [changelog](https://example.com) for details.')
 const tab = ref('overview')
+const options = ref([
+  { value: 'active', label: 'Active member' },
+  { value: 'passive', label: 'Passive member' },
+])
 
 const columns: BaseKitDataColumn[] = [
   { key: 'title', label: 'Page', sortable: true },
@@ -177,6 +181,10 @@ async function askSomething(): Promise<void> {
       >
         <USwitch :model-value="true" />
       </BaseKitSettingRow>
+    </div>
+
+    <div data-shot="BaseKitOptionList" class="shot">
+      <BaseKitOptionList v-model="options" :locked-values="['active']" />
     </div>
 
     <div data-shot="BaseKitFormSection" class="shot">

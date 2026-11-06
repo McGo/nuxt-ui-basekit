@@ -114,6 +114,18 @@ export interface BaseKitLabels {
     /** Prompt shown when setting a link. */
     linkPrompt: string
   }
+  /** `BaseKitOptionList` — choices with a stored key and a shown label. */
+  optionList: {
+    add: string
+    remove: string
+    moveUp: string
+    moveDown: string
+    /** Column heading / placeholder of the stored key. */
+    value: string
+    /** Column heading / placeholder of the shown label. */
+    label: string
+    empty: string
+  }
 }
 
 export interface BaseKitConfig {
@@ -177,6 +189,15 @@ export const BASEKIT_DEFAULTS: BaseKitConfig = {
       code: 'Code',
       link: 'Link',
       linkPrompt: 'Link URL',
+    },
+    optionList: {
+      add: 'Add option',
+      remove: 'Remove option',
+      moveUp: 'Move up',
+      moveDown: 'Move down',
+      value: 'Key',
+      label: 'Label',
+      empty: 'No options yet.',
     },
   },
 }

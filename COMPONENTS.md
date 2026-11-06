@@ -169,6 +169,22 @@ page of boxes.
 </BaseKitFormSection>
 ```
 
+### BaseKitOptionList
+
+Choices with a stored key and a shown label, for anything where the label may
+change without touching saved data — a membership status, a size, a type.
+While a row's key is empty or still the slug of its label, typing the label
+fills it; a key someone typed stays put. Keys listed in `lockedValues` are
+already stored somewhere and cannot be edited. Reordering is by buttons, which
+work on touch and with a keyboard; the lists are short.
+
+```vue
+<BaseKitOptionList v-model="options" :locked-values="savedKeys" :error="errors.options?.[0]" />
+```
+
+`v-model` is `Array<{ value: string, label: string }>`. Labels come from
+`optionList` in `BaseKitLabels`.
+
 ### BaseKitResizeHandle
 
 The edge between two panes, grabbed to move it. A fixed side panel is a guess
