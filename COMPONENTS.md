@@ -13,7 +13,7 @@ it is the right choice, and when it is not. What follows is the short version.
 - [Navigation](#navigation) — [BaseKitBackLink](#basekitbacklink) · [BaseKitViewLink](#basekitviewlink) · [BaseKitScopeBreadcrumb](#basekitscopebreadcrumb) · [BaseKitTabBar](#basekittabbar) · [BaseKitPullToRefresh](#basekitpulltorefresh)
 - [Confirmation](#confirmation) — [BaseKitConfirmModal](#basekitconfirmmodal)
 - [Text](#text) — [BaseKitMarkdownEditor](#basekitmarkdowneditor) · [BaseKitTextDiff](#basekittextdiff)
-- [Charts](#charts) — [BaseKitChartFigure](#basekitchartfigure) · [BaseKitChartBars](#basekitchartbars) · [BaseKitChartColumns](#basekitchartcolumns) · [BaseKitChartDonut](#basekitchartdonut) · [BaseKitChartMeter](#basekitchartmeter)
+- [Charts](#charts) — [BaseKitChartFigure](#basekitchartfigure) · [BaseKitChartBars](#basekitchartbars) · [BaseKitChartColumns](#basekitchartcolumns) · [BaseKitChartDonut](#basekitchartdonut) · [BaseKitChartMeter](#basekitchartmeter) · [BaseKitChartSparkline](#basekitchartsparkline) · [BaseKitChartShare](#basekitchartshare) · [BaseKitChartStrip](#basekitchartstrip)
 
 ---
 
@@ -776,6 +776,82 @@ bar would otherwise claim a limit had been reached.
 
 ```vue
 <BaseKitChartMeter :value="148" :total="200" label="Storage used" />
+```
+
+### BaseKitChartSparkline
+
+A trend under a number — *normal, or did something just break out?*
+
+One series, no axis, no grid: the number beside it says how much, the line says
+how it got there. `null` is a gap, not a zero. The last point carries a dot,
+because it is the value of the tile. A `threshold` is a dashed line rather than
+a colour change; red belongs to states. Put it into the `trend` slot of
+`BaseKitStatTile`, which takes a `display` text for values with a unit.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/media/BaseKitChartSparkline-dark.png">
+  <img alt="BaseKitChartSparkline" src="docs/media/BaseKitChartSparkline-light.png">
+</picture>
+
+```vue
+<BaseKitStatTile label="CPU temperature" :value="74" display="74 °C">
+  <template #trend>
+    <BaseKitChartSparkline :points="last24h" :threshold="80" :min="40" :max="90" />
+  </template>
+</BaseKitStatTile>
+```
+
+### BaseKitChartShare
+
+A flat share bar for a table row. The small sibling of `BaseKitChartMeter`:
+the figure stands in the cell already, so the bar comes without one. The whole
+is a real one or the largest value of the column — the same for every row. An
+optional `rest` sits behind the value in the muted colour: context, not alarm.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/media/BaseKitChartShare-dark.png">
+  <img alt="BaseKitChartShare" src="docs/media/BaseKitChartShare-light.png">
+</picture>
+
+```vue
+<BaseKitChartShare :value="row.onlineDays" :rest="row.offlineDays" :max="row.grantedDays" :label="row.name" />
+```
+
+### BaseKitChartStrip
+
+States over time as one strip — *when was what?* Availability, a display
+switched on and off, a plan that was current or behind.
+
+States are not series and draw from their own set, `--basekit-state-ok`,
+`-warn` and `-error`, validated like the series colours. Time nobody covered is
+"no data" and hatched, never grey: not knowing is not the same as off. Every
+segment reads out start, end, duration and state; `compact` makes an 8 px
+strip without axis for table rows.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/media/BaseKitChartStrip-dark.png">
+  <img alt="BaseKitChartStrip" src="docs/media/BaseKitChartStrip-light.png">
+</picture>
+
+```vue
+<BaseKitChartStrip :from="weekAgo" :to="now" :segments="[{ start, end, state: 'error', label: 'offline' }]" />
+```
+
+### BaseKitChartColumns: projected, no data, threshold
+
+Since 0.13, `points` may hold `null` for "no data" — a category where every
+series is `null` gets a dotted stub and says so in the tooltip. `projected`
+lists indices drawn as outlined forecasts, `threshold` adds a dashed line
+that is part of the scale, and `formatValue` formats axis and tooltip (bytes,
+durations, money).
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/media/BaseKitChartColumns-projected-dark.png">
+  <img alt="BaseKitChartColumns with a projected column" src="docs/media/BaseKitChartColumns-projected-light.png">
+</picture>
+
+```vue
+<BaseKitChartColumns :categories="months" :series="series" :projected="[5]" :threshold="400" />
 ```
 
 ---

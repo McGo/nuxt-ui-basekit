@@ -98,6 +98,21 @@ const barItems = [
 ]
 
 const categories = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
+
+// 0.13: Sparkline, Share, Strip, Columns with projected/no data/threshold
+const sparkPoints = [61, 62, 64, 63, 66, 65, 68, null, 71, 69, 72, 74]
+const months = ['Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov']
+const monthSeries = [{ key: 'days', label: 'Player days', points: [310, 340, null, 362, 371, 390] }]
+const stripFrom = '2026-11-01T00:00:00Z'
+const stripTo = '2026-11-08T00:00:00Z'
+const stripSegments = [
+  { start: '2026-11-01T00:00:00Z', end: '2026-11-03T02:00:00Z', state: 'ok' as const },
+  { start: '2026-11-03T02:00:00Z', end: '2026-11-03T07:30:00Z', state: 'error' as const, label: 'offline' },
+  { start: '2026-11-03T07:30:00Z', end: '2026-11-05T00:00:00Z', state: 'ok' as const },
+  { start: '2026-11-05T00:00:00Z', end: '2026-11-05T09:00:00Z', state: 'warn' as const, label: 'storage full' },
+  { start: '2026-11-05T09:00:00Z', end: '2026-11-06T12:00:00Z', state: 'ok' as const },
+  { start: '2026-11-07T00:00:00Z', end: '2026-11-08T00:00:00Z', state: 'ok' as const },
+]
 const series = [
   { key: 'new', label: 'New', points: [42, 55, 61, 48, 72, 30, 25] },
   { key: 'returning', label: 'Returning', points: [28, 31, 40, 37, 45, 22, 18] },
@@ -290,6 +305,34 @@ async function askSomething(): Promise<void> {
 
     <div data-shot="BaseKitChartMeter" class="shot max-w-sm">
       <BaseKitChartMeter :value="148" :total="200" label="Storage used" hint="of 200 GB" />
+    </div>
+
+    <div data-shot="BaseKitChartSparkline" class="shot max-w-xs">
+      <BaseKitStatTile label="CPU temperature" :value="74" display="74 °C">
+        <template #trend>
+          <BaseKitChartSparkline :points="sparkPoints" :threshold="80" aria-label="CPU temperature, 24 h" />
+        </template>
+      </BaseKitStatTile>
+    </div>
+
+    <div data-shot="BaseKitChartShare" class="shot max-w-md">
+      <table class="w-full text-sm">
+        <tbody>
+          <tr v-for="row in [{ n: 'Lobby', on: 28, off: 2 }, { n: 'Entrance', on: 19, off: 11 }, { n: 'Café', on: 30, off: 0 }]" :key="row.n">
+            <td class="py-1.5 pr-3">{{ row.n }}</td>
+            <td class="w-12 py-1.5 pr-3 text-right tabular-nums">{{ row.on }}</td>
+            <td class="w-40 py-1.5"><BaseKitChartShare :value="row.on" :rest="row.off" :max="30" :label="row.n" /></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div data-shot="BaseKitChartStrip" class="shot">
+      <BaseKitChartStrip :from="stripFrom" :to="stripTo" :segments="stripSegments" aria-label="Availability, last 7 days" />
+    </div>
+
+    <div data-shot="BaseKitChartColumns-projected" class="shot">
+      <BaseKitChartColumns :categories="months" :series="monthSeries" :projected="[5]" :threshold="400" :height="180" />
     </div>
   </div>
 </template>

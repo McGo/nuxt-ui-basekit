@@ -71,6 +71,14 @@
   --basekit-chart-axis: rgb(0 0 0 / 18%);
   /* Muted series: context, not a statement. */
   --basekit-chart-muted: rgb(0 0 0 / 22%);
+
+  /* States, not series (`BaseKitChartStrip`): what a stretch of time was.
+   * Validated as a set — ΔE ≥ 15 between all pairs for normal vision and
+   * ≥ 8 under deutan, protan and tritan simulation (Machado 2009, full
+   * severity). "No data" has no colour of its own; it is hatched. */
+  --basekit-state-ok: #1a9a6c;
+  --basekit-state-warn: #d08a00;
+  --basekit-state-error: #d4443a;
 }
 
 .dark {
@@ -84,5 +92,9 @@
   --basekit-chart-grid: rgb(255 255 255 / 10%);
   --basekit-chart-axis: rgb(255 255 255 / 22%);
   --basekit-chart-muted: rgb(255 255 255 / 28%);
+
+  --basekit-state-ok: #24b07d;
+  --basekit-state-warn: #e0a020;
+  --basekit-state-error: #ef5a50;
 }
 

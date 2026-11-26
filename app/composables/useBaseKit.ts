@@ -79,6 +79,16 @@ export interface BaseKitLabels {
   iconClear: string
   chartAsTable: string
   chartAsChart: string
+  /** A column or point that is a forecast, not a count (`BaseKitChartColumns`). */
+  chartProjected: string
+  /** No data for this stretch — distinct from zero. */
+  chartNoData: string
+  /** Accessible summary of `BaseKitChartSparkline`. */
+  chartLast: string
+  chartMin: string
+  chartMax: string
+  /** State names of `BaseKitChartStrip`. */
+  chartStates: { ok: string, warn: string, error: string, none: string }
   /** Accessible name of the draggable edge between two panes. */
   resize: string
   /** `BaseKitCheckButton` while unchecked — what a tap does. */
@@ -171,6 +181,12 @@ export const BASEKIT_DEFAULTS: BaseKitConfig = {
     iconClear: 'No icon',
     chartAsTable: 'As table',
     chartAsChart: 'As chart',
+    chartProjected: 'projected',
+    chartNoData: 'No data',
+    chartLast: 'Last',
+    chartMin: 'Lowest',
+    chartMax: 'Highest',
+    chartStates: { ok: 'OK', warn: 'Restricted', error: 'Down', none: 'No data' },
     resize: 'Resize panel',
     check: 'Mark as done',
     uncheck: 'Mark as not done',

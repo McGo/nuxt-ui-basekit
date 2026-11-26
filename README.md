@@ -45,7 +45,7 @@ it:
 | Navigation | `BaseKitBackLink` · `BaseKitViewLink` · `BaseKitScopeBreadcrumb` |
 | Confirmation | `BaseKitConfirmModal` + `useConfirm()` |
 | Text | `BaseKitMarkdownEditor` |
-| Charts | `BaseKitChartBars` · `-Columns` · `-Donut` · `-Meter` · `-Figure` |
+| Charts | `BaseKitChartBars` · `-Columns` · `-Donut` · `-Meter` · `-Sparkline` · `-Share` · `-Strip` · `-Figure` |
 
 Each component carries its reasoning in the file header — what it does, when it
 is the right choice and when it is not. [COMPONENTS.md](https://github.com/McGo/nuxt-ui-basekit/blob/main/COMPONENTS.md) has the
@@ -106,6 +106,10 @@ The five chart colours are validated as a set — lightness band, chroma and the
 distance between neighbours, colour vision deficiency included. Override them as
 a set rather than one at a time; if you have more than five series, group them
 instead of inventing a sixth colour.
+
+States (`BaseKitChartStrip`) have their own set, `--basekit-state-ok`, `-warn`
+and `-error`: a series colour says *which*, a state colour says *how it was*.
+The same rule applies — override all three or none.
 
 ## Development
 

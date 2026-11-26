@@ -13,15 +13,29 @@
  * value.
  *
  * Five series at most — see `useChartPalette`.
+ *
+ * Three additions for real-world series:
+ *
+ * - `null` in `points` means "no data", not zero. A day where every series is
+ *   `null` gets a dotted baseline instead of an empty slot, and the tooltip
+ *   says so — "nothing happened" and "nothing reported yet" are different
+ *   answers.
+ * - `projected` marks columns that are a forecast (the running month). They
+ *   are drawn as an outline with a pale fill and named as projected in the
+ *   tooltip and the readout.
+ * - `threshold` is a dashed line, a quota for instance, and is part of the
+ *   scale so it never sits above the frame.
  */
 import { computed, ref } from 'vue'
 import { baseKitChartColor, useChartFormat } from '../../composables/useChartPalette'
 import { useChartWidth } from '../../composables/useChartWidth'
+import { useBaseKitLabels } from '../../composables/useBaseKit'
 
 interface ColumnSeries {
   key: string
   label: string
-  points: number[]
+  /** `null` = no data for that category, not zero. */
+  points: (number | null)[]
 }
 
 const props = withDefaults(defineProps<{
@@ -34,14 +48,28 @@ const props = withDefaults(defineProps<{
   /** The long form, for the tooltip. */
   formatCategoryLong?: (value: string) => string
   ariaLabel?: string
+  /** Indices of columns that are a forecast. */
+  projected?: number[]
+  /** Formats values on the axis and in the tooltip (bytes, durations, money). */
+  formatValue?: (value: number) => string
+  /** Dashed reference line, e.g. a quota. */
+  threshold?: number
 }>(), {
   height: 200,
   formatCategory: (value: string) => value,
   formatCategoryLong: undefined,
   ariaLabel: undefined,
+  projected: () => [],
+  formatValue: undefined,
+  threshold: undefined,
 })
 
-const { number } = useChartFormat()
+const { number: plainNumber } = useChartFormat()
+const labels = useBaseKitLabels()
+const number = (value: number) => (props.formatValue ? props.formatValue(value) : plainNumber(value))
+const isProjected = (index: number) => props.projected.includes(index)
+/** Every series `null` for this category: nothing reported. */
+const noData = (index: number) => props.series.length > 0 && props.series.every(s => s.points[index] === null || s.points[index] === undefined)
 const { el, width } = useChartWidth()
 
 const PADDING = { top: 10, right: 8, bottom: 22, left: 40 }
@@ -76,7 +104,7 @@ const totals = computed(() =>
  * awkward values like 37 and the grid lines stop telling anyone anything.
  */
 const scaleMax = computed(() => {
-  const peak = Math.max(0, ...totals.value)
+  const peak = Math.max(0, ...totals.value, props.threshold ?? 0)
   if (peak === 0) return 1
   const magnitude = 10 ** Math.floor(Math.log10(peak))
   for (const step of [1, 2, 2.5, 5, 10]) {
@@ -91,7 +119,7 @@ const ticks = computed(() => {
   return [0, max / 2, max].map(value => ({
     value,
     y: plot.value.baseline - (value / max) * plot.value.innerHeight,
-    label: number(Math.round(value)),
+    label: props.formatValue ? props.formatValue(value) : plainNumber(Math.round(value)),
   }))
 })
 
@@ -118,6 +146,7 @@ interface Segment {
   key: string
   path: string
   color: string
+  projected: boolean
 }
 
 const columns = computed(() => {
@@ -156,13 +185,14 @@ const columns = computed(() => {
       segments.push({
         key: entry.s.key,
         color: baseKitChartColor(entry.order),
+        projected: isProjected(index),
         path: isTop
           ? cappedPath(columnX(index), y, columnWidth, height)
           : `M ${columnX(index)} ${y} h ${columnWidth} v ${height} h ${-columnWidth} Z`,
       })
     })
 
-    return { category, index, segments, total: totals.value[index] ?? 0 }
+    return { category, index, segments, total: totals.value[index] ?? 0, empty: noData(index) }
   })
 })
 
@@ -192,7 +222,8 @@ const tooltip = computed(() => {
 
   return {
     index,
-    title: long(props.categories[index] ?? ''),
+    title: long(props.categories[index] ?? '') + (isProjected(index) ? ` · ${labels.value.chartProjected}` : ''),
+    empty: noData(index),
     total: totals.value[index] ?? 0,
     rows: props.series
       .map((s, order) => ({
@@ -209,10 +240,12 @@ const tooltip = computed(() => {
 
 function readout(index: number): string {
   const long = props.formatCategoryLong ?? props.formatCategory
+  if (noData(index)) return `${long(props.categories[index] ?? '')} — ${labels.value.chartNoData}`
   const parts = props.series
     .map(s => `${s.label}: ${number(s.points[index] ?? 0)}`)
     .join(', ')
-  return `${long(props.categories[index] ?? '')} — ${parts}`
+  const suffix = isProjected(index) ? ` (${labels.value.chartProjected})` : ''
+  return `${long(props.categories[index] ?? '')} — ${parts}${suffix}`
 }
 </script>
 
@@ -260,10 +293,38 @@ function readout(index: number): string {
           :key="segment.key"
           :d="segment.path"
           :fill="segment.color"
+          :fill-opacity="segment.projected ? 0.3 : 1"
+          :stroke="segment.projected ? segment.color : 'none'"
+          :stroke-dasharray="segment.projected ? '3 2' : undefined"
+          :data-projected="segment.projected || undefined"
           :opacity="active === null || active === column.index ? 1 : 0.45"
           class="transition-opacity"
         />
+        <!-- No data: a dotted stub on the baseline instead of an empty slot -->
+        <line
+          v-if="column.empty"
+          :x1="columnX(column.index)"
+          :x2="columnX(column.index) + plot.columnWidth"
+          :y1="plot.baseline - 1"
+          :y2="plot.baseline - 1"
+          stroke="var(--basekit-chart-muted)"
+          stroke-width="2"
+          stroke-dasharray="1 2"
+          data-no-data
+        />
       </g>
+
+      <line
+        v-if="props.threshold !== undefined"
+        :x1="PADDING.left"
+        :x2="width - PADDING.right"
+        :y1="plot.baseline - (props.threshold / scaleMax) * plot.innerHeight"
+        :y2="plot.baseline - (props.threshold / scaleMax) * plot.innerHeight"
+        stroke="var(--basekit-chart-axis)"
+        stroke-width="1"
+        stroke-dasharray="4 3"
+        data-threshold
+      />
 
       <!-- Hit areas: full height and the whole band, so nobody has to hit a
            14px column. -->
@@ -319,7 +380,7 @@ function readout(index: number): string {
           <span class="truncate text-muted">{{ row.label }}</span>
         </li>
         <li v-if="!tooltip.rows.length" class="text-xs text-muted">
-          {{ number(0) }}
+          {{ tooltip.empty ? labels.chartNoData : number(0) }}
         </li>
       </ul>
     </div>

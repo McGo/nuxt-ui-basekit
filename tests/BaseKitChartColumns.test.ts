@@ -170,3 +170,29 @@ describe('BaseKitChartColumns', () => {
     expect(rendered.length).toBeGreaterThan(0)
   })
 })
+
+describe('BaseKitChartColumns, additions', () => {
+  it('treats a category where every series is null as "no data"', () => {
+    const wrapper = render({ series: [{ key: 'a', label: 'A', points: [2, null, 1] }] })
+    expect(wrapper.findAll('[data-no-data]')).toHaveLength(1)
+    expect(wrapper.findAll('rect[role="button"]')[1]!.attributes('aria-label')).toContain('No data')
+  })
+
+  it('draws projected columns as an outline and names them', () => {
+    const wrapper = render({ projected: [2] })
+    expect(wrapper.findAll('[data-projected]').length).toBeGreaterThan(0)
+    expect(wrapper.findAll('rect[role="button"]')[2]!.attributes('aria-label')).toContain('projected')
+  })
+
+  it('formats values with the given function', () => {
+    const wrapper = render({ formatValue: (v: number) => `${v} GB` })
+    expect(wrapper.findAll('rect[role="button"]')[0]!.attributes('aria-label')).toContain('2 GB')
+  })
+
+  it('keeps a threshold inside the scale', () => {
+    const wrapper = render({ threshold: 50 })
+    const line = wrapper.find('[data-threshold]')
+    expect(line.exists()).toBe(true)
+    expect(Number(line.attributes('y1'))).toBeGreaterThanOrEqual(0)
+  })
+})

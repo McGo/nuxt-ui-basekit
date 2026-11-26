@@ -42,4 +42,8 @@ describe('BaseKitStatTile', () => {
   it('renders the hint below the value', () => {
     expect(render({ hint: 'Letzte 7 Tage' }).text()).toContain('Letzte 7 Tage')
   })
+
+  it('shows a given display text instead of the formatted number', () => {
+    expect(render({ value: 1200000000, display: '1.2 GB' }).text()).toContain('1.2 GB')
+  })
 })
