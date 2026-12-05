@@ -40,7 +40,8 @@ const toggleIcon = computed(() =>
 </script>
 
 <template>
-  <UCard :ui="{ body: 'space-y-4' }">
+  <!-- overflow-visible: Tooltips der Diagramme dürfen über den Kartenrand -->
+  <UCard :ui="{ root: 'overflow-visible', body: 'space-y-4' }">
     <div class="flex items-start justify-between gap-3">
       <div class="min-w-0">
         <component

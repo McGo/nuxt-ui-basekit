@@ -48,6 +48,12 @@ describe('BaseKitChartStrip', () => {
     expect(label).toContain('offline')
   })
 
+  it('sizes the tooltip to its text, so it does not wrap near the right edge', async () => {
+    const w = render()
+    await w.findAll('rect[data-state="error"]')[0]!.trigger('pointerenter')
+    expect(w.find('div.absolute').classes()).toContain('w-max')
+  })
+
   it('drops the axis in compact mode', () => {
     expect(render().findAll('text').length).toBeGreaterThan(0)
     expect(render({ compact: true }).findAll('text')).toHaveLength(0)

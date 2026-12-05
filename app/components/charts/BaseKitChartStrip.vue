@@ -146,7 +146,7 @@ const tip = computed(() => (active.value === null ? null : filled.value[active.v
     </svg>
     <div
       v-if="tip"
-      class="pointer-events-none absolute z-10 -translate-x-1/2 rounded-md border border-default bg-default px-2 py-1 text-xs shadow-lg"
+      class="pointer-events-none absolute z-10 w-max -translate-x-1/2 rounded-md border border-default bg-default px-2 py-1 text-xs shadow-lg"
       :style="{ left: `${Math.min(Math.max((x(tip.s) + x(tip.e)) / 2, 90), width - 90)}px`, top: `${height + 4}px` }"
     >
       <p class="font-medium text-highlighted">{{ labels.chartStates[tip.state] }}<span v-if="tip.label" class="font-normal text-muted"> · {{ tip.label }}</span></p>
