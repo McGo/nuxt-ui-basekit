@@ -115,6 +115,17 @@
   --basekit-rise: 8px;
   /* Delay between two neighbours in a staggered group (`BaseKitReveal`). */
   --basekit-stagger: 45ms;
+
+  /* Cards. `lift` is how far one that leads somewhere rises under the pointer. */
+  --basekit-lift: 2px;
+  --basekit-shadow: 0 1px 2px rgb(0 0 0 / 4%), 0 8px 24px -16px rgb(0 0 0 / 12%);
+  --basekit-shadow-lifted: 0 1px 2px rgb(0 0 0 / 5%), 0 14px 28px -14px rgb(0 0 0 / 18%);
+}
+
+/* On a dark ground a faint shadow is no shadow. */
+.dark {
+  --basekit-shadow: 0 1px 2px rgb(0 0 0 / 30%), 0 8px 24px -12px rgb(0 0 0 / 50%);
+  --basekit-shadow-lifted: 0 1px 2px rgb(0 0 0 / 35%), 0 16px 32px -12px rgb(0 0 0 / 65%);
 }
 
 /* Page change, for `app.pageTransition: { name: 'basekit-page', mode: 'out-in' }`.

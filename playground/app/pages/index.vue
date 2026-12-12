@@ -13,6 +13,13 @@
  */
 import type { BaseKitDataColumn } from 'nuxt-ui-basekit/app/components/BaseKitDataTable.vue'
 
+const foldOpen = ref(true)
+const swap = ref<'text' | 'form'>('text')
+const done = ref(false)
+const people = ref(['Anna', 'Ben', 'Carla', 'Deniz', 'Emil', 'Frida'])
+const onlyShort = ref(false)
+const crew = computed(() => onlyShort.value ? people.value.filter(p => p.length < 5) : people.value)
+
 const icon = ref('i-lucide-book-open')
 const record = ref<number | null>(2)
 const markdown = ref('Ships **twice a week**. See the [changelog](https://example.com) for details.')
@@ -179,6 +186,61 @@ async function askSomething(): Promise<void> {
       <BaseKitReveal v-for="n in 3" :key="n" :index="n - 1">
         <div class="rounded-lg border border-default p-4 text-sm text-muted">Block {{ n }}</div>
       </BaseKitReveal>
+    </div>
+
+    <div data-shot="BaseKitCard" class="shot grid gap-4 sm:grid-cols-2">
+      <BaseKitCard title="Outline" description="The default, for things side by side." icon="i-lucide-square" />
+      <BaseKitCard variant="raised" title="Raised" description="The one that matters most." icon="i-lucide-layers" to="/" />
+      <BaseKitCard variant="quiet" title="Quiet" description="Context that may be skipped." icon="i-lucide-info" to="/" />
+      <BaseKitCard variant="edge" tone="warn" title="Edge" description="Something with a state." icon="i-lucide-triangle-alert" to="/">
+        <template #actions><UButton size="xs" color="neutral" variant="ghost" icon="i-lucide-x" aria-label="Dismiss" /></template>
+      </BaseKitCard>
+    </div>
+
+    <div data-shot="BaseKitRecordCard" class="shot grid gap-4 sm:grid-cols-3">
+      <BaseKitRecordCard id="ACME-12" title="New price list for spring" status="Doing" tone="accent" live :progress="60" to="/">
+        <template #footer><span class="flex justify-between"><span>price-bot</span><span>2 min ago</span></span></template>
+      </BaseKitRecordCard>
+      <BaseKitRecordCard id="ACME-14" title="Sign-off is missing" status="Blocked" tone="warn" variant="edge" to="/">
+        <template #footer><span class="flex justify-between"><span>Anna</span><span>yesterday</span></span></template>
+      </BaseKitRecordCard>
+      <BaseKitRecordCard id="ACME-9" title="Move the mail server" status="Done" tone="ok" muted to="/">
+        <template #footer><span class="flex justify-between"><span>Ben</span><span>last week</span></span></template>
+      </BaseKitRecordCard>
+    </div>
+
+    <div data-shot="BaseKitFoldCard" class="shot space-y-3">
+      <BaseKitFoldCard v-model:open="foldOpen" title="Rights" summary="3 of 40" icon="i-lucide-key-round">
+        <p class="text-sm text-muted">Read records, add comments, upload files.</p>
+      </BaseKitFoldCard>
+      <BaseKitFoldCard title="Metadata" summary="12 entries" variant="quiet" icon="i-lucide-database">
+        <p class="text-sm text-muted">…</p>
+      </BaseKitFoldCard>
+    </div>
+
+    <div data-shot="BaseKitFlow" class="shot space-y-4">
+      <div class="flex items-center gap-2">
+        <UButton size="sm" color="neutral" variant="outline" @click="people = [...people].reverse()">Reverse</UButton>
+        <UButton size="sm" color="neutral" variant="outline" @click="onlyShort = !onlyShort">{{ onlyShort ? 'All' : 'Short names only' }}</UButton>
+        <span class="ms-auto text-sm text-muted"><BaseKitNumber :value="crew.length" /> people</span>
+      </div>
+      <BaseKitFlow tag="ul" class="grid grid-cols-3 gap-3">
+        <li v-for="p in crew" :key="p" class="rounded-lg border border-default px-4 py-3 text-sm">{{ p }}</li>
+      </BaseKitFlow>
+    </div>
+
+    <div data-shot="BaseKitSwap" class="shot space-y-3">
+      <UButton size="sm" color="neutral" variant="outline" @click="swap = swap === 'text' ? 'form' : 'text'">{{ swap === 'text' ? 'Edit' : 'Close' }}</UButton>
+      <BaseKitSwap :id="swap">
+        <p v-if="swap === 'text'" class="text-sm text-muted">Ships twice a week.</p>
+        <UTextarea v-else :rows="5" class="w-full" model-value="Ships twice a week." />
+      </BaseKitSwap>
+      <p class="text-sm">Whatever stands below slides along.</p>
+    </div>
+
+    <div data-shot="BaseKitDoneMark" class="shot flex items-center gap-3">
+      <BaseKitDoneMark :done="done" />
+      <UButton size="sm" color="neutral" variant="outline" @click="done = !done">{{ done ? 'Reopen' : 'Finish' }}</UButton>
     </div>
 
     <div data-shot="BaseKitTabs" class="shot">

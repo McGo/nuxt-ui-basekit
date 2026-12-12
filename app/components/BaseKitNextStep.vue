@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { NuxtLink } from '#components'
+import BaseKitDoneMark from './BaseKitDoneMark.vue'
 
 /**
  * What a record needs right now — and the buttons that move it on.
@@ -44,9 +45,12 @@ withDefaults(defineProps<{
   /** One sentence: whose turn it is, or what happens next. */
   description?: string
   points?: BaseKitStepPoint[]
+  /** Nothing follows any more. Puts a tick in front, drawn when this turns true. */
+  done?: boolean
 }>(), {
   description: '',
   points: () => [],
+  done: false,
 })
 
 const emit = defineEmits<{ select: [key: string] }>()
@@ -58,6 +62,7 @@ const COLOURS = { todo: 'text-primary', warn: 'text-warning', info: 'text-dimmed
 <template>
   <section class="basekit-step" data-test="next-step">
     <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
+      <BaseKitDoneMark :done="done" class="-me-3" />
       <div class="min-w-0 flex-1 basis-56">
         <h2 class="truncate text-sm font-semibold text-highlighted"><slot name="title">{{ title }}</slot></h2>
         <p v-if="description" class="mt-0.5 text-sm text-muted" data-test="next-step-description">{{ description }}</p>
@@ -85,7 +90,7 @@ const COLOURS = { todo: 'text-primary', warn: 'text-warning', info: 'text-dimmed
   border: 1px solid var(--ui-border);
   border-radius: calc(var(--ui-radius) * 3);
   background: var(--ui-bg);
-  box-shadow: 0 1px 2px rgb(0 0 0 / 4%), 0 8px 24px -16px rgb(0 0 0 / 12%);
+  box-shadow: var(--basekit-shadow);
 }
 .basekit-step__points {
   position: relative;

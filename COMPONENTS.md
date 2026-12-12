@@ -8,6 +8,8 @@ Each file carries its own reasoning in the header comment: what it does, when
 it is the right choice, and when it is not. What follows is the short version.
 
 - [Structure](#structure) — [BaseKitPageBar](#basekitpagebar) · [BaseKitTabs](#basekittabs) · [BaseKitSectionTabs](#basekitsectiontabs) · [BaseKitSettingRow](#basekitsettingrow) · [BaseKitFormSection](#basekitformsection) · [BaseKitResizeHandle](#basekitresizehandle) · [BaseKitEmptyState](#basekitemptystate) · [BaseKitChoiceCard](#basekitchoicecard) · [BaseKitPending](#basekitpending) · [BaseKitNextStep](#basekitnextstep) · [BaseKitDigest](#basekitdigest) · [BaseKitReveal](#basekitreveal)
+- [Cards](#cards) — [BaseKitCard](#basekitcard) · [BaseKitRecordCard](#basekitrecordcard) · [BaseKitFoldCard](#basekitfoldcard)
+- [Motion](#motion) — [BaseKitFlow](#basekitflow) · [BaseKitSwap](#basekitswap) · [BaseKitNumber](#basekitnumber) · [BaseKitDoneMark](#basekitdonemark)
 - [Lists](#lists) — [BaseKitDataTable](#basekitdatatable) · [BaseKitStatTile](#basekitstattile) · [BaseKitCheckButton](#basekitcheckbutton) · [BaseKitStrike](#basekitstrike) · [BaseKitCollapse](#basekitcollapse)
 - [Pickers](#pickers) — [BaseKitRecordPicker](#basekitrecordpicker) · [BaseKitIconPicker](#basekiticonpicker) · [BaseKitFileUpload](#basekitfileupload)
 - [Navigation](#navigation) — [BaseKitBackLink](#basekitbacklink) · [BaseKitViewLink](#basekitviewlink) · [BaseKitScopeBreadcrumb](#basekitscopebreadcrumb) · [BaseKitTabBar](#basekittabbar) · [BaseKitPullToRefresh](#basekitpulltorefresh)
@@ -330,6 +332,127 @@ app: { pageTransition: { name: 'basekit-page', mode: 'out-in' } }
 
 All motion uses `--basekit-ease`, `--basekit-motion` and `--basekit-rise`, and
 is off under `prefers-reduced-motion`.
+
+---
+
+## Cards
+
+Pick by importance, not by taste. A page where every block wears the same
+frame has no order.
+
+### BaseKitCard
+
+| `variant` | Looks like | For |
+| --- | --- | --- |
+| `outline` | a hairline | things side by side, the default |
+| `raised` | a soft shadow | the one that matters most, at most one per view |
+| `quiet` | a tinted ground | context that may be skipped |
+| `edge` | a hairline and a coloured edge | something whose `tone` says something |
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/media/BaseKitCard-dark.png">
+  <img alt="BaseKitCard" src="docs/media/BaseKitCard-light.png">
+</picture>
+
+```vue
+<BaseKitCard variant="edge" tone="warn" title="Sign-off missing" to="/tasks/12">
+  <template #actions><UButton size="xs" icon="i-lucide-x" aria-label="Dismiss" /></template>
+</BaseKitCard>
+```
+
+With `to` the card leads somewhere, with `clickable` it emits `select`. The
+title is the actual link and its hit area covers the card, so buttons in
+`actions` still work. Elsewhere in the card give them `class="relative z-1"`.
+Only a card that leads somewhere lifts under the pointer.
+
+### BaseKitRecordCard
+
+One record of a list: number, title, state, progress. For lists that are
+browsed; for comparing values across rows use `BaseKitDataTable`. `live` lets
+the dot pulse while something works on the record by itself.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/media/BaseKitRecordCard-dark.png">
+  <img alt="BaseKitRecordCard" src="docs/media/BaseKitRecordCard-light.png">
+</picture>
+
+```vue
+<BaseKitRecordCard id="ACME-12" title="New price list" status="Doing" tone="accent" :progress="60" to="/tasks/12">
+  <template #footer>Anna · 2 hours ago</template>
+</BaseKitRecordCard>
+```
+
+### BaseKitFoldCard
+
+Shows one line and keeps the rest until asked. `summary` is what makes it worth
+folding. The content stays mounted and is inert while folded.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/media/BaseKitFoldCard-dark.png">
+  <img alt="BaseKitFoldCard" src="docs/media/BaseKitFoldCard-light.png">
+</picture>
+
+```vue
+<BaseKitFoldCard v-model:open="open" title="Rights" summary="3 of 40">…</BaseKitFoldCard>
+```
+
+---
+
+## Motion
+
+Everything here shares `--basekit-ease`, `--basekit-motion` and
+`--basekit-rise`, and is off under `prefers-reduced-motion`. Which one fits:
+
+| What happens | Component |
+| --- | --- |
+| A page opens | `BaseKitReveal` around its large parts |
+| Rows arrive, leave, change places | `BaseKitFlow` |
+| One thing replaces another in the same spot | `BaseKitSwap` |
+| A number changes | `BaseKitNumber` |
+| Something is finished | `BaseKitDoneMark`, `BaseKitStrike`, `BaseKitCheckButton` |
+| Something folds away | `BaseKitCollapse`, `BaseKitFoldCard` |
+
+### BaseKitFlow
+
+A list whose rows move instead of jumping. Every child needs a `:key` that
+belongs to the record. Works in a grid and as `tag="tbody"`. The first render
+stands still.
+
+```vue
+<BaseKitFlow tag="ul" class="grid grid-cols-3 gap-3">
+  <li v-for="t in tasks" :key="t.id">…</li>
+</BaseKitFlow>
+```
+
+### BaseKitSwap
+
+Exchanges content in the same place and moves the height along, so what stands
+below slides. `id` names what is shown.
+
+```vue
+<BaseKitSwap :id="editing ? 'form' : 'text'">
+  <MyForm v-if="editing" />
+  <p v-else>…</p>
+</BaseKitSwap>
+```
+
+### BaseKitNumber
+
+Runs to its new value on a change, never on the first render. Screen readers
+get the final value only. `format` replaces the number format.
+
+```vue
+<BaseKitNumber :value="total" /> tasks
+```
+
+### BaseKitDoneMark
+
+A tick that draws itself when `done` turns true. Also built into
+`BaseKitNextStep` as `done`.
+
+```vue
+<BaseKitDoneMark :done="!!task.closed_at" />
+```
 
 ---
 
