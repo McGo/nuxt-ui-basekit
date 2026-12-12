@@ -98,3 +98,41 @@
   --basekit-state-error: #ef5a50;
 }
 
+
+/* --------------------------------------------------------------------------
+ * Motion
+ *
+ * One curve, one distance, one rhythm. Everything that enters does so the
+ * same way — a short rise while it fades in — because five different
+ * entrances on a page read as decoration, and one reads as the page settling.
+ *
+ * Short on purpose: motion that has to be waited for is in the way by the
+ * third time somebody opens the page.
+ * ------------------------------------------------------------------------ */
+:root {
+  --basekit-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --basekit-motion: 420ms;
+  --basekit-rise: 8px;
+  /* Delay between two neighbours in a staggered group (`BaseKitReveal`). */
+  --basekit-stagger: 45ms;
+}
+
+/* Page change, for `app.pageTransition: { name: 'basekit-page', mode: 'out-in' }`.
+ * Leaving is only a quick fade: nobody watches the page they just left. */
+.basekit-page-enter-active {
+  transition: opacity 220ms var(--basekit-ease);
+}
+.basekit-page-leave-active {
+  transition: opacity 90ms linear;
+}
+.basekit-page-enter-from,
+.basekit-page-leave-to {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .basekit-page-enter-active,
+  .basekit-page-leave-active {
+    transition: none;
+  }
+}

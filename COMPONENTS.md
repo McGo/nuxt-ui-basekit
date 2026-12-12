@@ -7,7 +7,7 @@ import. Screenshots are generated from `playground/`; see
 Each file carries its own reasoning in the header comment: what it does, when
 it is the right choice, and when it is not. What follows is the short version.
 
-- [Structure](#structure) — [BaseKitPageBar](#basekitpagebar) · [BaseKitTabs](#basekittabs) · [BaseKitSectionTabs](#basekitsectiontabs) · [BaseKitSettingRow](#basekitsettingrow) · [BaseKitFormSection](#basekitformsection) · [BaseKitResizeHandle](#basekitresizehandle) · [BaseKitEmptyState](#basekitemptystate) · [BaseKitChoiceCard](#basekitchoicecard) · [BaseKitPending](#basekitpending)
+- [Structure](#structure) — [BaseKitPageBar](#basekitpagebar) · [BaseKitTabs](#basekittabs) · [BaseKitSectionTabs](#basekitsectiontabs) · [BaseKitSettingRow](#basekitsettingrow) · [BaseKitFormSection](#basekitformsection) · [BaseKitResizeHandle](#basekitresizehandle) · [BaseKitEmptyState](#basekitemptystate) · [BaseKitChoiceCard](#basekitchoicecard) · [BaseKitPending](#basekitpending) · [BaseKitNextStep](#basekitnextstep) · [BaseKitDigest](#basekitdigest) · [BaseKitReveal](#basekitreveal)
 - [Lists](#lists) — [BaseKitDataTable](#basekitdatatable) · [BaseKitStatTile](#basekitstattile) · [BaseKitCheckButton](#basekitcheckbutton) · [BaseKitStrike](#basekitstrike) · [BaseKitCollapse](#basekitcollapse)
 - [Pickers](#pickers) — [BaseKitRecordPicker](#basekitrecordpicker) · [BaseKitIconPicker](#basekiticonpicker) · [BaseKitFileUpload](#basekitfileupload)
 - [Navigation](#navigation) — [BaseKitBackLink](#basekitbacklink) · [BaseKitViewLink](#basekitviewlink) · [BaseKitScopeBreadcrumb](#basekitscopebreadcrumb) · [BaseKitTabBar](#basekittabbar) · [BaseKitPullToRefresh](#basekitpulltorefresh)
@@ -268,6 +268,68 @@ ordinary form the bare spinner is more honest than a word nobody reads.
   <UForm …>
 </BaseKitPending>
 ```
+
+### BaseKitNextStep
+
+What a record needs right now, and the buttons that move it on. A detail page
+knows thirty things about a record; at any moment three of them matter. The
+caller decides which, because required fields and blockers are rules of the
+application.
+
+Pass open points only. `tone` is `todo` (somebody has to do it), `warn` (it
+stands in the way) or `info`. A point with `to` is a link, one with `action`
+gets a button that comes back as `@select`.
+
+```vue
+<BaseKitNextStep
+  title="In progress"
+  description="It is your turn."
+  :points="[
+    { key: 'estimate', label: 'Estimate is missing', action: 'Add' },
+    { key: 'block', label: 'Blocked by ACME-12', tone: 'warn', to: '/tasks/ACME-12' },
+  ]"
+  @select="openField"
+>
+  <template #actions><UButton>To review</UButton></template>
+</BaseKitNextStep>
+```
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/BaseKitNextStep-dark.png"><img src="docs/media/BaseKitNextStep-light.png" alt="BaseKitNextStep"></picture>
+
+### BaseKitDigest
+
+Where a record stands, in a few sentences, for text a machine writes and
+rewrites. `pending` announces a newer version while the current one stays
+readable; the new text fades in. `source` says who wrote it. Plain text,
+escaped.
+
+```vue
+<BaseKitDigest label="Status" :text="summary.text" :pending="summary.pending" source="Written by AI · 2 min ago" />
+```
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/BaseKitDigest-dark.png"><img src="docs/media/BaseKitDigest-light.png" alt="BaseKitDigest"></picture>
+
+### BaseKitReveal
+
+Lets the large parts of a page arrive one after another: a short rise while
+fading in, once, when the element is inserted. `index` is the place in the
+order; the rhythm comes from `--basekit-stagger`. For three to six blocks per
+page, not for rows.
+
+```vue
+<BaseKitReveal><header>…</header></BaseKitReveal>
+<BaseKitReveal :index="1"><section>…</section></BaseKitReveal>
+```
+
+The matching page change comes with the stylesheet:
+
+```ts
+// nuxt.config.ts
+app: { pageTransition: { name: 'basekit-page', mode: 'out-in' } }
+```
+
+All motion uses `--basekit-ease`, `--basekit-motion` and `--basekit-rise`, and
+is off under `prefers-reduced-motion`.
 
 ---
 

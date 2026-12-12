@@ -151,6 +151,36 @@ async function askSomething(): Promise<void> {
       </div>
     </div>
 
+    <div data-shot="BaseKitNextStep" class="shot">
+      <BaseKitNextStep
+        title="In progress"
+        description="It is your turn."
+        :points="[
+          { key: 'estimate', label: 'Estimate is missing', hint: 'required in this step', action: 'Add' },
+          { key: 'block', label: 'Blocked by ACME-12', hint: 'New price list', tone: 'warn', to: '/' },
+        ]"
+      >
+        <template #actions>
+          <UButton color="neutral" variant="ghost">Reject</UButton>
+          <UButton trailing-icon="i-lucide-arrow-right">To review</UButton>
+        </template>
+      </BaseKitNextStep>
+    </div>
+
+    <div data-shot="BaseKitDigest" class="shot">
+      <BaseKitDigest
+        label="Status"
+        source="Written by AI · 2 minutes ago"
+        text="In review with Anna since yesterday. The migration is done; what is missing is the sign-off for the new price list, which blocks the release on Friday."
+      />
+    </div>
+
+    <div data-shot="BaseKitReveal" class="shot grid grid-cols-3 gap-4">
+      <BaseKitReveal v-for="n in 3" :key="n" :index="n - 1">
+        <div class="rounded-lg border border-default p-4 text-sm text-muted">Block {{ n }}</div>
+      </BaseKitReveal>
+    </div>
+
     <div data-shot="BaseKitTabs" class="shot">
       <BaseKitTabs v-model="tab" :items="tabs">
         <template #overview>

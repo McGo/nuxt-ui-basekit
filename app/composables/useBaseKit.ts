@@ -105,6 +105,8 @@ export interface BaseKitLabels {
   scopeSwitch: (name: string) => string
   /** A list that is still on its way. */
   loading: string
+  /** `BaseKitDigest`: a newer version of the text is being written. */
+  updating: string
   /** "1–25 of 300" — a function, because the numbers sit inside the sentence. */
   paginationRange: (range: { from: number, to: number, total: number }) => string
   /**
@@ -193,6 +195,7 @@ export const BASEKIT_DEFAULTS: BaseKitConfig = {
     sections: 'Sections',
     scopeSwitch: name => `Switch ${name}`,
     loading: 'Loading…',
+    updating: 'Updating…',
     paginationRange: ({ from, to, total }) => `${from}–${to} of ${total}`,
     markdown: {
       bold: 'Bold',
