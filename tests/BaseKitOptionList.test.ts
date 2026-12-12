@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { mount } from '@vue/test-utils'
+import BaseKitSortable from '../app/components/BaseKitSortable.vue'
 import BaseKitOptionList, { type BaseKitOption } from '../app/components/BaseKitOptionList.vue'
 
 const UInput = {
@@ -14,7 +15,7 @@ const UButton = {
 }
 
 function setup(modelValue: BaseKitOption[], props: Record<string, unknown> = {}) {
-  return mount(BaseKitOptionList, { props: { modelValue, ...props }, global: { stubs: { UInput, UButton } } })
+  return mount(BaseKitOptionList, { props: { modelValue, ...props }, global: { components: { BaseKitSortable }, stubs: { UInput, UButton, UIcon: true } } })
 }
 
 function last(w: ReturnType<typeof setup>): BaseKitOption[] {
@@ -49,7 +50,7 @@ describe('BaseKitOptionList', () => {
 
   it('adds, moves and removes rows', async () => {
     const w = setup([{ value: 'a', label: 'A' }, { value: 'b', label: 'B' }])
-    await w.findAll('[data-test="option-down"]')[0]!.trigger('click')
+    await w.findAll('[data-test="sortable-grip"]')[0]!.trigger('keydown', { key: 'ArrowDown' })
     expect(last(w).map(o => o.value)).toEqual(['b', 'a'])
 
     await w.findAll('[data-test="option-remove"]')[1]!.trigger('click')
@@ -59,10 +60,15 @@ describe('BaseKitOptionList', () => {
     expect(last(w)).toEqual([{ value: 'a', label: 'A' }, { value: 'b', label: 'B' }, { value: '', label: '' }])
   })
 
-  it('disables moving past the ends and says when the list is empty', () => {
-    const w = setup([{ value: 'a', label: 'A' }])
-    expect(w.get('[data-test="option-up"]').attributes('disabled')).toBeDefined()
-    expect(w.get('[data-test="option-down"]').attributes('disabled')).toBeDefined()
+  it('keeps a row together with its field when the order changes', async () => {
+    const w = setup([{ value: 'a', label: 'A' }, { value: 'b', label: 'B' }])
+    const field = w.findAll('[data-test="option-label"]')[0]!.element
+    await w.findAll('[data-test="sortable-grip"]')[0]!.trigger('keydown', { key: 'ArrowDown' })
+    await w.setProps({ modelValue: last(w) })
+    expect(w.findAll('[data-test="option-label"]')[1]!.element).toBe(field)
+  })
+
+  it('says when the list is empty', () => {
     expect(setup([]).get('[data-test="option-list-empty"]').text()).toBe('No options yet.')
   })
 

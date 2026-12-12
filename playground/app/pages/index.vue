@@ -16,6 +16,7 @@ import type { BaseKitDataColumn } from 'nuxt-ui-basekit/app/components/BaseKitDa
 const foldOpen = ref(true)
 const swap = ref<'text' | 'form'>('text')
 const done = ref(false)
+const steps = ref(['New', 'In progress', 'To review', 'Done'].map(name => ({ id: name, name })))
 const people = ref(['Anna', 'Ben', 'Carla', 'Deniz', 'Emil', 'Frida'])
 const onlyShort = ref(false)
 const crew = computed(() => onlyShort.value ? people.value.filter(p => p.length < 5) : people.value)
@@ -227,6 +228,14 @@ async function askSomething(): Promise<void> {
       <BaseKitFlow tag="ul" class="grid grid-cols-3 gap-3">
         <li v-for="p in crew" :key="p" class="rounded-lg border border-default px-4 py-3 text-sm">{{ p }}</li>
       </BaseKitFlow>
+    </div>
+
+    <div data-shot="BaseKitSortable" class="shot">
+      <BaseKitSortable :items="steps" :label="s => s.name" class="divide-y divide-default rounded-lg border border-default" @reorder="steps = $event">
+        <template #default="{ item }">
+          <p class="py-2.5 text-sm">{{ item.name }}</p>
+        </template>
+      </BaseKitSortable>
     </div>
 
     <div data-shot="BaseKitSwap" class="shot space-y-3">

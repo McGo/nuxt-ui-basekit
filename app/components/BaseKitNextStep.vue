@@ -25,6 +25,11 @@ import BaseKitDoneMark from './BaseKitDoneMark.vue'
  * A point either leads somewhere (`to`), or offers something (`action`, which
  * comes back as `@select` with the key), or just states a fact. With no points
  * the list is left out and the panel shrinks to its one line.
+ *
+ * The line under the title can hold a control instead of a sentence, the
+ * person in charge as a menu for instance: use the `description` slot. The
+ * default slot closes the panel and takes what belongs to the next step but is
+ * no button, typically the field for a comment.
  */
 export interface BaseKitStepPoint {
   key: string
@@ -65,7 +70,7 @@ const COLOURS = { todo: 'text-primary', warn: 'text-warning', info: 'text-dimmed
       <BaseKitDoneMark :done="done" class="-me-3" />
       <div class="min-w-0 flex-1 basis-56">
         <h2 class="truncate text-sm font-semibold text-highlighted"><slot name="title">{{ title }}</slot></h2>
-        <p v-if="description" class="mt-0.5 text-sm text-muted" data-test="next-step-description">{{ description }}</p>
+        <div v-if="description || $slots.description" class="mt-0.5 text-sm text-muted" data-test="next-step-description"><slot name="description">{{ description }}</slot></div>
       </div>
       <div v-if="$slots.actions" class="flex flex-wrap items-center gap-2">
         <slot name="actions" />
@@ -81,6 +86,10 @@ const COLOURS = { todo: 'text-primary', warn: 'text-warning', info: 'text-dimmed
         <UButton v-if="p.action" size="xs" color="neutral" variant="ghost" data-test="next-step-select" @click="emit('select', p.key)">{{ p.action }}</UButton>
       </li>
     </TransitionGroup>
+
+    <div v-if="$slots.default" class="mt-4">
+      <slot />
+    </div>
   </section>
 </template>
 

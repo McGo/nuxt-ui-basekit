@@ -37,4 +37,10 @@ describe('BaseKitNextStep', () => {
     expect(render({}, { actions: '<b class="go" />' }).find('.go').exists()).toBe(true)
     expect(render().find('.go').exists()).toBe(false)
   })
+
+  it('takes a control as description and a field below', () => {
+    const w = render({}, { description: '<i class="who" />', default: '<textarea />' })
+    expect(w.get('[data-test="next-step-description"]').find('.who').exists()).toBe(true)
+    expect(w.find('textarea').exists()).toBe(true)
+  })
 })

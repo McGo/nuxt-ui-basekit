@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed, ref, watch } from 'vue'
 import { useBaseKitLabels } from '../composables/useBaseKit'
 
 /**
@@ -12,9 +13,8 @@ import { useBaseKitLabels } from '../composables/useBaseKit'
  *
  *   <BaseKitOptionList v-model="options" :locked-values="savedKeys" />
  *
- * `v-model` is `Array<{ value: string, label: string }>`. Reordering is by
- * buttons, not dragging — the list is short and buttons work on touch and
- * with a keyboard.
+ * `v-model` is `Array<{ value: string, label: string }>`. Rows are put in
+ * order by dragging, see `BaseKitSortable`.
  */
 export interface BaseKitOption {
   value: string
@@ -72,21 +72,27 @@ function setValue(index: number, value: string): void {
   emitRows(rows)
 }
 
+// Neither key nor label identifies a row, both are edited. So every row gets a
+// number of its own that moves with it and keeps the focus in its field.
+let next = 0
+const ids = ref<number[]>(props.modelValue.map(() => next++))
+watch(() => props.modelValue.length, (length) => {
+  ids.value = Array.from({ length }, (_, i) => ids.value[i] ?? next++)
+})
+const rows = computed(() => props.modelValue.map((option, i) => ({ id: ids.value[i] ?? -1 - i, option })))
+
 function add(): void {
   emitRows([...props.modelValue.map(o => ({ ...o })), { value: '', label: '' }])
 }
 
 function remove(index: number): void {
+  ids.value = ids.value.filter((_, i) => i !== index)
   emitRows(props.modelValue.filter((_, i) => i !== index))
 }
 
-function move(index: number, delta: -1 | 1): void {
-  const target = index + delta
-  if (target < 0 || target >= props.modelValue.length) return
-  const rows = props.modelValue.map(o => ({ ...o }))
-  const [row] = rows.splice(index, 1)
-  rows.splice(target, 0, row!)
-  emitRows(rows)
+function reorder(sorted: { id: number, option: BaseKitOption }[]): void {
+  ids.value = sorted.map(r => r.id)
+  emitRows(sorted.map(r => ({ ...r.option })))
 }
 </script>
 
@@ -96,61 +102,38 @@ function move(index: number, delta: -1 | 1): void {
       {{ labels.optionList.empty }}
     </p>
 
-    <div
-      v-for="(option, index) in modelValue"
-      :key="index"
-      class="flex items-center gap-2"
-      data-test="option-row"
-    >
-      <UInput
-        :model-value="option.label"
-        :placeholder="labels.optionList.label"
-        :aria-label="labels.optionList.label"
-        :disabled="disabled"
-        class="min-w-0 flex-1"
-        data-test="option-label"
-        @update:model-value="setLabel(index, String($event ?? ''))"
-      />
-      <UInput
-        :model-value="option.value"
-        :placeholder="labels.optionList.value"
-        :aria-label="labels.optionList.value"
-        :disabled="disabled || isLocked(option)"
-        class="w-40 font-mono"
-        data-test="option-value"
-        @update:model-value="setValue(index, String($event ?? ''))"
-      />
-      <UButton
-        icon="i-lucide-arrow-up"
-        color="neutral"
-        variant="ghost"
-        size="xs"
-        :disabled="disabled || index === 0"
-        :aria-label="labels.optionList.moveUp"
-        data-test="option-up"
-        @click="move(index, -1)"
-      />
-      <UButton
-        icon="i-lucide-arrow-down"
-        color="neutral"
-        variant="ghost"
-        size="xs"
-        :disabled="disabled || index === modelValue.length - 1"
-        :aria-label="labels.optionList.moveDown"
-        data-test="option-down"
-        @click="move(index, 1)"
-      />
-      <UButton
-        icon="i-lucide-x"
-        color="neutral"
-        variant="ghost"
-        size="xs"
-        :disabled="disabled"
-        :aria-label="labels.optionList.remove"
-        data-test="option-remove"
-        @click="remove(index)"
-      />
-    </div>
+    <BaseKitSortable v-slot="{ item: { option }, index }" :items="rows" :label="r => r.option.label" :disabled="disabled" class="space-y-2" @reorder="reorder">
+      <div class="flex items-center gap-2" data-test="option-row">
+        <UInput
+          :model-value="option.label"
+          :placeholder="labels.optionList.label"
+          :aria-label="labels.optionList.label"
+          :disabled="disabled"
+          class="min-w-0 flex-1"
+          data-test="option-label"
+          @update:model-value="setLabel(index, String($event ?? ''))"
+        />
+        <UInput
+          :model-value="option.value"
+          :placeholder="labels.optionList.value"
+          :aria-label="labels.optionList.value"
+          :disabled="disabled || isLocked(option)"
+          class="w-40 font-mono"
+          data-test="option-value"
+          @update:model-value="setValue(index, String($event ?? ''))"
+        />
+        <UButton
+          icon="i-lucide-x"
+          color="neutral"
+          variant="ghost"
+          size="xs"
+          :disabled="disabled"
+          :aria-label="labels.optionList.remove"
+          data-test="option-remove"
+          @click="remove(index)"
+        />
+      </div>
+    </BaseKitSortable>
 
     <p v-if="error" class="text-sm text-error" data-test="option-list-error">
       {{ error }}

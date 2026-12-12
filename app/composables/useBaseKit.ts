@@ -91,6 +91,10 @@ export interface BaseKitLabels {
   chartStates: { ok: string, warn: string, error: string, none: string }
   /** Accessible name of the draggable edge between two panes. */
   resize: string
+  /** `BaseKitSortable`: accessible name of the grip of a row. */
+  reorder: (name: string) => string
+  /** `BaseKitSortable`: read out after a row has moved. */
+  reordered: (move: { name: string, position: number, total: number }) => string
   /** `BaseKitCheckButton` while unchecked — what a tap does. */
   check: string
   /** `BaseKitCheckButton` while checked. */
@@ -130,8 +134,10 @@ export interface BaseKitLabels {
   optionList: {
     add: string
     remove: string
-    moveUp: string
-    moveDown: string
+    /** @deprecated Unused since 0.15.0, rows are dragged. */
+    moveUp?: string
+    /** @deprecated Unused since 0.15.0, rows are dragged. */
+    moveDown?: string
     /** Column heading / placeholder of the stored key. */
     value: string
     /** Column heading / placeholder of the shown label. */
@@ -190,6 +196,8 @@ export const BASEKIT_DEFAULTS: BaseKitConfig = {
     chartMax: 'Highest',
     chartStates: { ok: 'OK', warn: 'Restricted', error: 'Down', none: 'No data' },
     resize: 'Resize panel',
+    reorder: name => `Move ${name}`.trim(),
+    reordered: ({ name, position, total }) => `${name}: ${position} of ${total}`,
     check: 'Mark as done',
     uncheck: 'Mark as not done',
     sections: 'Sections',

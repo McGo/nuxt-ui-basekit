@@ -105,17 +105,22 @@ const active = computed(() => !!props.to || props.clickable)
   background: color-mix(in oklab, var(--ui-bg-elevated) 60%, transparent);
 }
 
-/* Inside the frame, not on it: a thick border on one side bends at the corners. */
+/*
+ * Inside the frame, not on it: a thick border on one side bends at the corners.
+ * The layer spans the whole card and carries its rounding, only a strip of it
+ * shows. Grown to full height it follows the corner instead of poking out.
+ */
 .basekit-card--edge::before {
   content: '';
   position: absolute;
-  inset-block: 0.75rem;
-  inset-inline-start: 0;
-  width: 3px;
-  border-radius: 0 3px 3px 0;
+  inset: 0;
+  border-radius: calc(var(--ui-radius) * 3 - 1px);
   background: var(--basekit-tone);
-  transition: inset-block var(--basekit-motion) var(--basekit-ease), background-color var(--basekit-motion) var(--basekit-ease);
+  clip-path: inset(0.75rem calc(100% - 3px) 0.75rem 0 round 0 3px 3px 0);
+  pointer-events: none;
+  transition: clip-path var(--basekit-motion) var(--basekit-ease), background-color var(--basekit-motion) var(--basekit-ease);
 }
+.basekit-card--edge:dir(rtl)::before { clip-path: inset(0.75rem 0 0.75rem calc(100% - 3px) round 3px 0 0 3px); }
 
 .basekit-card--active {
   transition:
@@ -148,7 +153,8 @@ const active = computed(() => !!props.to || props.clickable)
     border-color: transparent;
     background: var(--ui-bg-elevated);
   }
-  .basekit-card--active.basekit-card--edge:hover::before { inset-block: 0; }
+  .basekit-card--active.basekit-card--edge:hover::before { clip-path: inset(0 calc(100% - 3px) 0 0 round 0); }
+  .basekit-card--active.basekit-card--edge:dir(rtl):hover::before { clip-path: inset(0 0 0 calc(100% - 3px) round 0); }
 }
 
 @media (prefers-reduced-motion: reduce) {

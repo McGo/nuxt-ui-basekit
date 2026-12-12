@@ -10,7 +10,7 @@ it is the right choice, and when it is not. What follows is the short version.
 - [Structure](#structure) — [BaseKitPageBar](#basekitpagebar) · [BaseKitTabs](#basekittabs) · [BaseKitSectionTabs](#basekitsectiontabs) · [BaseKitSettingRow](#basekitsettingrow) · [BaseKitFormSection](#basekitformsection) · [BaseKitResizeHandle](#basekitresizehandle) · [BaseKitEmptyState](#basekitemptystate) · [BaseKitChoiceCard](#basekitchoicecard) · [BaseKitPending](#basekitpending) · [BaseKitNextStep](#basekitnextstep) · [BaseKitDigest](#basekitdigest) · [BaseKitReveal](#basekitreveal)
 - [Cards](#cards) — [BaseKitCard](#basekitcard) · [BaseKitRecordCard](#basekitrecordcard) · [BaseKitFoldCard](#basekitfoldcard)
 - [Motion](#motion) — [BaseKitFlow](#basekitflow) · [BaseKitSwap](#basekitswap) · [BaseKitNumber](#basekitnumber) · [BaseKitDoneMark](#basekitdonemark)
-- [Lists](#lists) — [BaseKitDataTable](#basekitdatatable) · [BaseKitStatTile](#basekitstattile) · [BaseKitCheckButton](#basekitcheckbutton) · [BaseKitStrike](#basekitstrike) · [BaseKitCollapse](#basekitcollapse)
+- [Lists](#lists) — [BaseKitDataTable](#basekitdatatable) · [BaseKitSortable](#basekitsortable) · [BaseKitStatTile](#basekitstattile) · [BaseKitCheckButton](#basekitcheckbutton) · [BaseKitStrike](#basekitstrike) · [BaseKitCollapse](#basekitcollapse)
 - [Pickers](#pickers) — [BaseKitRecordPicker](#basekitrecordpicker) · [BaseKitIconPicker](#basekiticonpicker) · [BaseKitFileUpload](#basekitfileupload)
 - [Navigation](#navigation) — [BaseKitBackLink](#basekitbacklink) · [BaseKitViewLink](#basekitviewlink) · [BaseKitScopeBreadcrumb](#basekitscopebreadcrumb) · [BaseKitTabBar](#basekittabbar) · [BaseKitPullToRefresh](#basekitpulltorefresh)
 - [Confirmation](#confirmation) — [BaseKitConfirmModal](#basekitconfirmmodal)
@@ -282,6 +282,10 @@ Pass open points only. `tone` is `todo` (somebody has to do it), `warn` (it
 stands in the way) or `info`. A point with `to` is a link, one with `action`
 gets a button that comes back as `@select`.
 
+The `description` slot takes a control in place of the sentence, the person in
+charge as a menu for instance. The default slot closes the panel and takes a
+field that belongs to the step, such as the one for a comment.
+
 ```vue
 <BaseKitNextStep
   title="In progress"
@@ -407,6 +411,7 @@ Everything here shares `--basekit-ease`, `--basekit-motion` and
 | --- | --- |
 | A page opens | `BaseKitReveal` around its large parts |
 | Rows arrive, leave, change places | `BaseKitFlow` |
+| The user puts rows in order | `BaseKitSortable` |
 | One thing replaces another in the same spot | `BaseKitSwap` |
 | A number changes | `BaseKitNumber` |
 | Something is finished | `BaseKitDoneMark`, `BaseKitStrike`, `BaseKitCheckButton` |
@@ -457,6 +462,19 @@ A tick that draws itself when `done` turns true. Also built into
 ---
 
 ## Lists
+
+### BaseKitSortable
+
+A list whose order the user decides, by dragging. Only the grip starts a drag,
+the rest of the row stays free for links and buttons. `reorder` hands back the
+whole list once, on drop; hand in the old list again when saving fails. The
+grip also takes the arrow keys, Home and End, and Escape cancels a drag.
+
+```vue
+<BaseKitSortable :items="statuses" :label="s => s.name" class="divide-y divide-default" @reorder="save">
+  <template #default="{ item }">{{ item.name }}</template>
+</BaseKitSortable>
+```
 
 ### BaseKitDataTable
 
