@@ -3,12 +3,12 @@ import { mount } from '@vue/test-utils'
 import BaseKitStatTile from '../app/components/BaseKitStatTile.vue'
 
 const UIcon = { props: ['name'], template: '<i :data-icon="name" />' }
-const NuxtLink = { props: ['to'], template: '<a :href="to"><slot /></a>' }
+// No stub for NuxtLink: registered globally it would hide an unresolved name.
 
 function render(props: Record<string, unknown> = {}) {
   return mount(BaseKitStatTile, {
     props: { label: 'Einsendungen', value: 3, ...props },
-    global: { stubs: { UIcon, NuxtLink } },
+    global: { stubs: { UIcon } },
   })
 }
 

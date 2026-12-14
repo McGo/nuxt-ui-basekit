@@ -14,6 +14,7 @@
  * the number: the course next to the amount, in the same card.
  */
 import { computed } from 'vue'
+import { NuxtLink } from '#components'
 import { useChartFormat } from '../composables/useChartPalette'
 
 const props = withDefaults(defineProps<{
@@ -47,7 +48,7 @@ const flagged = computed(() => props.value > 0 && props.tone === 'alert')
 
 <template>
   <component
-    :is="props.href ? 'NuxtLink' : 'div'"
+    :is="props.href ? NuxtLink : 'div'"
     :to="props.href"
     class="block rounded-lg border border-default bg-default p-4 transition-colors"
     :class="props.href ? 'hover:bg-elevated/60' : ''"

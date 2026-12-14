@@ -9,13 +9,13 @@ const UButton = {
   template: '<button :data-icon="icon" @click="$emit(\'click\')" />',
 }
 const UIcon = { props: ['name'], template: '<i :data-icon="name" />' }
-const NuxtLink = { props: ['to'], template: '<a :href="to"><slot /></a>' }
+// No stub for NuxtLink: registered globally it would hide an unresolved name.
 
 function render(props: Record<string, unknown> = {}, slots: Record<string, string> = {}) {
   return mount(BaseKitChartFigure, {
     props: { title: 'Aktivität', ...props },
     slots: { default: '<div data-test="plot" />', table: '<table data-test="table" />', ...slots },
-    global: { stubs: { UCard, UButton, UIcon, NuxtLink } },
+    global: { stubs: { UCard, UButton, UIcon } },
   })
 }
 

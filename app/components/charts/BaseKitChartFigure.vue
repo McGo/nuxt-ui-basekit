@@ -10,6 +10,7 @@
  * rather than buried in a menu.
  */
 import { computed, ref } from 'vue'
+import { NuxtLink } from '#components'
 import { useBaseKitLabels } from '../../composables/useBaseKit'
 
 const props = withDefaults(defineProps<{
@@ -45,7 +46,7 @@ const toggleIcon = computed(() =>
     <div class="flex items-start justify-between gap-3">
       <div class="min-w-0">
         <component
-          :is="props.href ? 'NuxtLink' : 'h2'"
+          :is="props.href ? NuxtLink : 'h2'"
           :to="props.href"
           class="text-sm font-semibold text-highlighted"
           :class="props.href ? 'group inline-flex items-center gap-1 hover:text-primary' : 'block'"
