@@ -56,9 +56,9 @@ Every ticket includes a sample in the playground, tests and an entry in
 ### [E-01.14] BaseKitAvatarStack — "Avatar fan-out"
 - [x] Nothing beside it moves, all names readable for screen readers
 
-### [E-01.15] BaseKitRubberBand — "Rubber band past the edge"
-- [x] Gives way at both ends with touch and wheel, leaves Safari alone
-- [ ] Tried on a real Android phone
+### [E-01.15] BaseKitRubberBand, "Rubber band past the edge", dropped
+Built and taken out again before a release: Safari does it by itself, and
+elsewhere hardly anybody expects the gesture.
 
 ### [E-01.16] Settle variant of BaseKitReveal — "Follow-through"
 - [x] The parts of a card arrive after the card
@@ -74,11 +74,11 @@ Every ticket includes a sample in the playground, tests and an entry in
 
 ## Open
 
-### [E-01.18] Bring existing components up to the same standard, not decided
+### [E-01.18] Bring existing components up to the same standard, in progress
 Changes what existing projects see, therefore separate.
-- [ ] `BaseKitTabs`: the underline glides to the active tab
-- [ ] `BaseKitPageBar`: confirmation in the button, the message fades in
-- [ ] `BaseKitPullToRefresh`: rubber resistance, `BaseKitIconSwap`, reduced motion
+- [x] `BaseKitTabs`: the underline glides to the active tab
+- [x] `BaseKitPageBar`: confirmation in the button, the message fades in
+- [x] `BaseKitPullToRefresh`: rubber resistance, `BaseKitIconSwap`, reduced motion
 - [ ] `BaseKitFileUpload`: calm drag state without flicker, progress
 - [ ] `BaseKitChartMeter`, `BaseKitChartBars`: bars move to a new value
 - [ ] `BaseKitStatTile`: value through `BaseKitNumber`

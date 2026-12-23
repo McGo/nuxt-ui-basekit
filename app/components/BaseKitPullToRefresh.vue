@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import BaseKitIconSwap from './BaseKitIconSwap.vue'
 import type { BaseKitMotion } from '../utils/motion'
 
 /**
@@ -73,6 +74,17 @@ let attached: HTMLElement | null = null
 // Half the finger's travel: the indicator lags behind like a spring, which is
 // what makes the gesture read as "pulling" rather than dragging.
 const RESISTANCE = 0.5
+/** How far it gives way past the threshold, as a share of it. Never reached. */
+const GIVE = 0.6
+
+/** Up to the threshold in step with the finger, from there on ever harder. */
+function give(distance: number): number {
+  const travel = distance * RESISTANCE
+  const over = travel - props.threshold
+  if (over <= 0) return travel
+  const room = props.threshold * GIVE
+  return props.threshold + room * over / (over + room)
+}
 
 const progress = computed(() => Math.min(pull.value / props.threshold, 1))
 const armed = computed(() => pull.value >= props.threshold)
@@ -103,7 +115,7 @@ function onMove(event: TouchEvent): void {
 
   if (event.cancelable) event.preventDefault()
   dragging.value = true
-  pull.value = Math.min(distance * RESISTANCE, props.threshold * 1.5)
+  pull.value = give(distance)
 }
 
 async function onEnd(): Promise<void> {
@@ -159,20 +171,16 @@ defineExpose({ pull, busy, dragging })
 <template>
   <div class="basekit-pull" data-test="pull-to-refresh" :data-basekit-motion="motion">
     <div
-      v-show="pull > 0 || busy"
       class="basekit-pull-indicator"
-      :class="{ 'basekit-pull-settling': !dragging }"
+      :class="{ 'basekit-pull-settling': !dragging, 'basekit-pull-resting': !dragging && !busy && pull === 0 }"
       :style="{ transform: `translate(-50%, ${pull - 44}px)`, opacity: busy ? 1 : progress }"
       :role="busy ? 'status' : undefined"
       :aria-label="busy ? label : undefined"
       data-test="pull-indicator"
     >
-      <UIcon
-        :name="busy ? 'i-lucide-loader-circle' : 'i-lucide-arrow-down'"
-        class="size-5"
-        :class="busy ? 'animate-spin' : ''"
-        :style="busy ? undefined : { transform: `rotate(${armed ? 180 : 0}deg)` }"
-      />
+      <span class="basekit-pull-turn" :style="{ transform: `rotate(${armed ? 180 : 0}deg)` }">
+        <BaseKitIconSwap :name="busy ? 'i-lucide-loader-circle' : 'i-lucide-arrow-down'" class="size-5" :class="{ 'animate-spin': busy }" />
+      </span>
     </div>
   </div>
 </template>
@@ -208,12 +216,22 @@ defineExpose({ pull, busy, dragging })
 
   /* Glide back after release; while the finger is down it follows directly. */
   .basekit-pull-settling {
-    transition: transform calc(180ms * var(--basekit-pace)) ease-out, opacity calc(180ms * var(--basekit-fade)) ease-out;
+    transition:
+      transform calc(260ms * var(--basekit-pace)) var(--basekit-ease-move),
+      opacity calc(180ms * var(--basekit-fade)) ease-out;
+  }
+  /* Out of sight only once it has glided back. */
+  .basekit-pull-resting {
+    visibility: hidden;
+    transition:
+      transform calc(260ms * var(--basekit-pace)) var(--basekit-ease),
+      opacity calc(180ms * var(--basekit-fade)) ease-out,
+      visibility 0s linear calc(260ms * var(--basekit-fade));
   }
 
-  .basekit-pull-indicator :deep(svg),
-  .basekit-pull-indicator > * {
-    transition: transform calc(150ms * var(--basekit-pace)) ease-out;
+  .basekit-pull-turn {
+    display: inline-flex;
+    transition: transform calc(200ms * var(--basekit-pace)) var(--basekit-ease-move);
   }
 }
 </style>

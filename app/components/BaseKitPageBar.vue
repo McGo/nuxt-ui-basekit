@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { computed, useAttrs } from 'vue'
+import { computed, onBeforeUnmount, ref, useAttrs, watch } from 'vue'
 import { useBaseKitLabels } from '../composables/useBaseKit'
+import type { BaseKitMotion } from '../utils/motion'
 
 /**
  * The bar that keeps a page's action in sight while the page scrolls.
@@ -46,6 +47,11 @@ import { useBaseKitLabels } from '../composables/useBaseKit'
  * a form split into tabs that each store on their own, or two buttons side by
  * side. Passing it drops the default button and the caller owns the corner.
  *
+ * The button confirms as well: when `pending` ends and a new `feedback` comes
+ * with it, it turns green for a moment. Without `feedback` it stays silent,
+ * because the end of `pending` alone does not say that it worked. Clear
+ * `feedback` when the next run starts, or the second "Saved" is no news.
+ *
  * **No listener, no button.** A page that only lists things has no single
  * action, and it should not have to say so: the button appears when someone
  * passes `@action` or fills the slot, and otherwise the corner stays empty.
@@ -67,6 +73,8 @@ const props = withDefaults(defineProps<{
   error?: string | null
   /** Confirmation, already translated — shown until the caller clears it. */
   feedback?: string | null
+  /** How much moves, see `utils/motion.ts`. Inherited by default. */
+  motion?: BaseKitMotion
 }>(), {
   title: '',
   actionLabel: '',
@@ -98,10 +106,43 @@ const label = computed(() => props.actionLabel || labels.value.save)
 
 /** Error beats confirmation: a stale "saved" next to a red line reads as both. */
 const message = computed(() => props.error ?? props.feedback)
+
+/** How long the button stays green. */
+const HOLD = 1800
+/** An answer this long after the end of `pending` still belongs to it. */
+const LATE = 1000
+
+const confirmed = ref(false)
+let ended = -Infinity
+let news = false
+let timer: ReturnType<typeof setTimeout> | undefined
+
+watch(() => [props.pending, props.feedback, props.error] as const, ([pending, feedback, error], [wasPending, before]) => {
+  if (pending && !wasPending) {
+    clearTimeout(timer)
+    confirmed.value = false
+    news = false
+  }
+  if (!pending && wasPending) ended = performance.now()
+  // A text like "saved 2 min ago" changes by itself, that is not an answer
+  if (feedback && feedback !== before && (pending || performance.now() - ended < LATE)) news = true
+  if (error) {
+    news = false
+    confirmed.value = false
+  }
+  if (pending || !news) return
+
+  news = false
+  ended = -Infinity
+  confirmed.value = true
+  clearTimeout(timer)
+  timer = setTimeout(() => { confirmed.value = false }, HOLD)
+})
+onBeforeUnmount(() => clearTimeout(timer))
 </script>
 
 <template>
-  <div v-bind="{ ...$attrs, onAction: undefined }" class="basekit-page-bar" data-test="page-bar">
+  <div v-bind="{ ...$attrs, onAction: undefined }" class="basekit-page-bar" data-test="page-bar" :data-basekit-motion="motion">
     <div class="min-w-0 flex-1">
       <h1 v-if="$slots.title || title" class="truncate text-xl font-semibold">
         <slot name="title">{{ title }}</slot>
@@ -113,25 +154,34 @@ const message = computed(() => props.error ?? props.feedback)
     <div class="flex min-w-0 flex-wrap items-center justify-end gap-2">
       <slot name="actions" />
 
-      <p
-        v-if="message"
-        class="max-w-64 truncate text-sm"
-        :class="error ? 'text-error' : 'text-muted'"
-        data-test="page-bar-message"
-        :data-kind="error ? 'error' : 'feedback'"
-      >
-        {{ message }}
-      </p>
+      <Transition name="basekit-page-bar-message" mode="out-in">
+        <p
+          v-if="message"
+          :key="error || 'feedback'"
+          class="max-w-64 truncate text-sm"
+          :class="error ? 'text-error' : 'text-muted'"
+          data-test="page-bar-message"
+          :data-kind="error ? 'error' : 'feedback'"
+        >
+          {{ message }}
+        </p>
+      </Transition>
 
       <slot name="action">
         <UButton
           v-if="hasAction"
-          :icon="actionIcon"
+          class="basekit-page-bar__action"
+          :class="{ 'basekit-page-bar__action--confirmed': confirmed }"
+          :color="confirmed ? 'success' : 'primary'"
+          :icon="confirmed ? 'i-lucide-check' : actionIcon"
+          :ui="{ leadingIcon: 'basekit-page-bar__icon' }"
           :loading="pending"
           :disabled="disabled"
           data-test="page-bar-action"
+          :data-confirmed="confirmed || undefined"
           @click="attrs.onAction?.()"
         >
+          <span v-if="confirmed" class="basekit-page-bar__ring" aria-hidden="true" />
           {{ label }}
         </UButton>
       </slot>
@@ -175,6 +225,43 @@ const message = computed(() => props.error ?? props.feedback)
   padding: 1rem var(--basekit-page-bar-inset);
   background: var(--ui-bg);
   border-bottom: 1px solid var(--ui-border);
+}
+
+.basekit-page-bar-message-enter-active {
+  transition: opacity calc(260ms * var(--basekit-fade)) var(--basekit-ease), transform calc(260ms * var(--basekit-pace)) var(--basekit-ease-move);
+}
+.basekit-page-bar-message-leave-active {
+  transition: opacity calc(110ms * var(--basekit-fade)) linear;
+}
+.basekit-page-bar-message-enter-from {
+  opacity: 0;
+  transform: translateX(calc(var(--basekit-rise) * var(--basekit-travel)));
+}
+.basekit-page-bar-message-leave-to {
+  opacity: 0;
+}
+
+.basekit-page-bar__action {
+  position: relative;
+}
+/* The tick is uncovered from the left, the way it would be drawn. */
+.basekit-page-bar__action--confirmed :deep(.basekit-page-bar__icon) {
+  animation: basekit-page-bar-tick calc(320ms * var(--basekit-pace)) var(--basekit-ease) calc(100ms * var(--basekit-pace)) backwards;
+}
+@keyframes basekit-page-bar-tick {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0); }
+}
+.basekit-page-bar__ring {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  animation: basekit-page-bar-ring calc(650ms * var(--basekit-pace)) ease-out;
+}
+@keyframes basekit-page-bar-ring {
+  from { box-shadow: 0 0 0 0 var(--basekit-check); opacity: 0.5; }
+  to { box-shadow: 0 0 0 calc(10px * var(--basekit-travel)) var(--basekit-check); opacity: 0; }
 }
 
 @media (min-width: 640px) {

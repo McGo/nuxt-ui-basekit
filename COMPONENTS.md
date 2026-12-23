@@ -9,7 +9,7 @@ it is the right choice, and when it is not. What follows is the short version.
 
 - [Structure](#structure) — [BaseKitPageBar](#basekitpagebar) · [BaseKitTabs](#basekittabs) · [BaseKitSectionTabs](#basekitsectiontabs) · [BaseKitSettingRow](#basekitsettingrow) · [BaseKitFormSection](#basekitformsection) · [BaseKitResizeHandle](#basekitresizehandle) · [BaseKitEmptyState](#basekitemptystate) · [BaseKitChoiceCard](#basekitchoicecard) · [BaseKitPending](#basekitpending) · [BaseKitNextStep](#basekitnextstep) · [BaseKitDigest](#basekitdigest) · [BaseKitReveal](#basekitreveal)
 - [Cards](#cards) — [BaseKitCard](#basekitcard) · [BaseKitRecordCard](#basekitrecordcard) · [BaseKitFoldCard](#basekitfoldcard) · [BaseKitExpandCard](#basekitexpandcard)
-- [Motion](#motion) — [BaseKitFlow](#basekitflow) · [BaseKitSwap](#basekitswap) · [BaseKitNumber](#basekitnumber) · [BaseKitDoneMark](#basekitdonemark) · [BaseKitIconSwap](#basekiticonswap) · [BaseKitActionButton](#basekitactionbutton) · [BaseKitHoldButton](#basekitholdbutton) · [BaseKitThemeToggle](#basekitthemetoggle) · [BaseKitProgressButton](#basekitprogressbutton) · [BaseKitSearchExpand](#basekitsearchexpand) · [BaseKitAvatarStack](#basekitavatarstack) · [BaseKitRubberBand](#basekitrubberband)
+- [Motion](#motion) — [BaseKitFlow](#basekitflow) · [BaseKitSwap](#basekitswap) · [BaseKitNumber](#basekitnumber) · [BaseKitDoneMark](#basekitdonemark) · [BaseKitIconSwap](#basekiticonswap) · [BaseKitActionButton](#basekitactionbutton) · [BaseKitHoldButton](#basekitholdbutton) · [BaseKitThemeToggle](#basekitthemetoggle) · [BaseKitProgressButton](#basekitprogressbutton) · [BaseKitSearchExpand](#basekitsearchexpand) · [BaseKitAvatarStack](#basekitavatarstack)
 - [Lists](#lists) — [BaseKitDataTable](#basekitdatatable) · [BaseKitSortable](#basekitsortable) · [BaseKitSwipeRow](#basekitswiperow) · [BaseKitStatTile](#basekitstattile) · [BaseKitCheckButton](#basekitcheckbutton) · [BaseKitStrike](#basekitstrike) · [BaseKitCollapse](#basekitcollapse)
 - [Pickers](#pickers) — [BaseKitRecordPicker](#basekitrecordpicker) · [BaseKitIconPicker](#basekiticonpicker) · [BaseKitFileUpload](#basekitfileupload)
 - [Navigation](#navigation) — [BaseKitBackLink](#basekitbacklink) · [BaseKitViewLink](#basekitviewlink) · [BaseKitScopeBreadcrumb](#basekitscopebreadcrumb) · [BaseKitTabBar](#basekittabbar) · [BaseKitPullToRefresh](#basekitpulltorefresh)
@@ -27,6 +27,11 @@ Keeps a page's main action in sight while the page scrolls: title on the left,
 secondary links and the answer to the last click on the right, the action in
 the corner. The same bar for an editor that saves and a list that creates —
 two different headers would be two layouts to learn, for no gain.
+
+The button confirms too: when `pending` ends and a new `feedback` comes with it,
+it turns green for a moment. Without `feedback` it stays silent, because the end
+of `pending` alone does not say that it worked. Clear `feedback` when the next
+run starts, or the second "Saved" is no news.
 
 **No listener, no button.** The action appears when you pass `@action` or fill
 the `action` slot, and otherwise the corner stays empty. It was the other way
@@ -72,6 +77,9 @@ With `hash-nav` the active tab becomes addressable through the URL fragment
 (`…/page#access`). Run only **one** tabset per page with `hash-nav`, and note
 that the hash is applied `onMounted` on purpose: the server never sees it, so
 a differing first render would be a hydration mismatch.
+
+The line glides to the chosen tab and the content fades in, except for the tab
+the page opens with.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/media/BaseKitTabs-dark.png">
@@ -463,7 +471,6 @@ Everything here shares `--basekit-ease`, `--basekit-motion` and
 | An upload or export runs for a while | `BaseKitProgressButton` |
 | Search is the exception and room is short | `BaseKitSearchExpand` |
 | Several people, names on demand | `BaseKitAvatarStack` |
-| A scroll area gives way at its ends | `BaseKitRubberBand` |
 | The contents of a card arrive after the card | `BaseKitReveal variant="settle"` |
 | Something goes to another place on the page | `flyTo()` |
 | Light turns to dark | `BaseKitThemeToggle` |
@@ -499,7 +506,8 @@ app: { head: { htmlAttrs: { 'data-basekit-motion': 'light' } } }
 Every component in this chapter takes `motion`, and so do the other ones that
 move: the cards, `BaseKitReveal`, `BaseKitDigest`, `BaseKitNextStep`,
 `BaseKitPending`, `BaseKitSortable`, `BaseKitSwipeRow`, `BaseKitCheckButton`,
-`BaseKitStrike`, `BaseKitCollapse` and `BaseKitPullToRefresh`. Where only
+`BaseKitStrike`, `BaseKitCollapse`, `BaseKitTabs`, `BaseKitPageBar` and
+`BaseKitPullToRefresh`. Where only
 colours change on hover there is no prop, the level around them applies.
 `inkWipe()` and `flyTo()` use the level of the element they start from.
 
@@ -702,22 +710,6 @@ devices the pile stays a pile.
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/media/BaseKitAvatarStack-dark.png">
   <img alt="BaseKitAvatarStack" src="docs/media/BaseKitAvatarStack-light.png">
-</picture>
-
-### BaseKitRubberBand
-
-A scroll area that gives way at its ends and springs back, with touch, trackpad
-and wheel. Safari does this by itself, there the component keeps out of it. It
-is the scroll container and needs a height. Together with
-`BaseKitPullToRefresh` set `edges="end"`.
-
-```vue
-<BaseKitRubberBand class="h-80">…</BaseKitRubberBand>
-```
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/media/BaseKitRubberBand-dark.png">
-  <img alt="BaseKitRubberBand" src="docs/media/BaseKitRubberBand-light.png">
 </picture>
 
 ### flyTo()
@@ -1074,7 +1066,8 @@ scrolls inside a container — a dashboard panel, a native WebView — never get
 the browser's own gesture, so this one supplies it. It only engages while the
 container sits at the very top and the finger moves down; every other touch
 passes through. `refresh` may return a promise, the spinner runs until it
-settles. Without touch input it is inert.
+settles. Past the threshold it gives way ever harder. Without touch input it is
+inert.
 
 ```vue
 <div ref="scroller" class="overflow-y-auto">

@@ -106,7 +106,10 @@ onBeforeUnmount(() => {
         {{ idleText }}
       </span>
       <span class="basekit-action__face basekit-action__face--pending" aria-hidden="true">
-        <UIcon name="i-lucide-loader-circle" class="size-[1.25em] animate-spin" />
+        <!-- Drawn, not a `UIcon`: that is a masked square, and at this size its edges flash up while it turns. -->
+        <svg class="basekit-action__spinner animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M21 12a9 9 0 1 1-6.219-8.56" />
+        </svg>
       </span>
       <span class="basekit-action__face basekit-action__face--done" :aria-hidden="status !== 'done'">
         <svg class="basekit-action__tick" viewBox="0 0 20 20" fill="none" aria-hidden="true">
@@ -155,6 +158,7 @@ onBeforeUnmount(() => {
   transition-delay: 150ms;
 }
 
+.basekit-action__spinner,
 .basekit-action__tick {
   width: 1.25em;
   height: 1.25em;

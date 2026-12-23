@@ -133,6 +133,24 @@ describe('BaseKitTabs', () => {
     expect(replace).toHaveBeenCalledWith({ hash: '#notifications' })
   })
 
+  it('lets the line glide on a choice, not when the page opens', async () => {
+    const animate = vi.fn()
+    Element.prototype.animate = animate as never
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue({ left: 0, top: 0, width: 50 } as DOMRect)
+    vi.mocked(useRoute).mockReturnValueOnce({ path: '/', params: {}, query: {}, hash: '#access' } as never)
+    const w = render({ hashNav: true })
+    await nextTick()
+    await nextTick()
+    expect(w.findAll('[data-tab-line]')).toHaveLength(1)
+    expect(animate).not.toHaveBeenCalled()
+
+    await w.findAll('[role="tab"]')[1]!.trigger('click')
+    await nextTick()
+    // The line and the content
+    expect(animate).toHaveBeenCalledTimes(2)
+    vi.restoreAllMocks()
+  })
+
   it('ignores the hash when hashNav is off', () => {
     vi.mocked(useRoute).mockReturnValueOnce({ path: '/', params: {}, query: {}, hash: '#access' } as never)
     const w = render()

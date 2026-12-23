@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import BaseKitPageBar from '../app/components/BaseKitPageBar.vue'
 
@@ -116,5 +116,51 @@ describe('BaseKitPageBar', () => {
   it('sticks to whatever scrolls', () => {
     // The whole point: it stays while the form underneath moves.
     expect(render({ title: 'Role' }).get('[data-test="page-bar"]').classes()).toContain('basekit-page-bar')
+  })
+
+  describe('confirms in the button', () => {
+    const confirmed = (w: ReturnType<typeof renderActing>) => w.get('[data-test="page-bar-action"]').attributes('data-confirmed') === 'true'
+
+    it('once pending ends with a new feedback, for a moment', async () => {
+      vi.useFakeTimers()
+      const w = renderActing({ pending: true })
+      await w.setProps({ pending: false, feedback: 'Stored' })
+      expect(confirmed(w)).toBe(true)
+      await vi.advanceTimersByTimeAsync(1800)
+      expect(confirmed(w)).toBe(false)
+      vi.useRealTimers()
+    })
+
+    it('also when the feedback comes first or a little later', async () => {
+      const first = renderActing({ pending: true })
+      await first.setProps({ feedback: 'Stored' })
+      expect(confirmed(first)).toBe(false)
+      await first.setProps({ pending: false })
+      expect(confirmed(first)).toBe(true)
+
+      const later = renderActing({ pending: true })
+      await later.setProps({ pending: false })
+      expect(confirmed(later)).toBe(false)
+      await later.setProps({ feedback: 'Stored' })
+      expect(confirmed(later)).toBe(true)
+    })
+
+    it('never without knowing that it worked', async () => {
+      const silent = renderActing({ pending: true })
+      await silent.setProps({ pending: false })
+      expect(confirmed(silent)).toBe(false)
+
+      const failed = renderActing({ pending: true })
+      await failed.setProps({ pending: false, error: 'Offline', feedback: 'Stored' })
+      expect(confirmed(failed)).toBe(false)
+
+      const stale = renderActing({ pending: true, feedback: 'Stored' })
+      await stale.setProps({ pending: false })
+      expect(confirmed(stale)).toBe(false)
+
+      const clock = renderActing({ feedback: 'Stored 1 min ago' })
+      await clock.setProps({ feedback: 'Stored 2 min ago' })
+      expect(confirmed(clock)).toBe(false)
+    })
   })
 })

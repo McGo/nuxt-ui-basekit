@@ -14,8 +14,11 @@ const NEW = [
   'BaseKitActionButton', 'BaseKitIconSwap', 'BaseKitHoldButton', 'BaseKitSwipeRow',
   'BaseKitThemeToggle', 'BaseKitPending-skeleton', 'BaseKitExpandCard', 'BaseKitNumber-roll',
   'BaseKitReveal-mask', 'useOptimistic', 'BaseKitReveal-settle', 'BaseKitProgressButton',
-  'BaseKitSearchExpand', 'BaseKitAvatarStack', 'BaseKitRubberBand', 'flyTo',
+  'BaseKitSearchExpand', 'BaseKitAvatarStack', 'flyTo',
 ]
+
+/** Existing ones that behave differently since the last release. */
+const CHANGED = ['BaseKitTabs', 'BaseKitPageBar', 'BaseKitPullToRefresh']
 
 const names = ref<string[]>([])
 const search = ref('')
@@ -26,7 +29,7 @@ const motion = ref<BaseKitMotion>('enhanced')
 useHead({ htmlAttrs: { 'data-basekit-motion': motion } })
 const stage = useTemplateRef<HTMLElement>('stage')
 
-const isNew = (name: string) => NEW.includes(name)
+const isNew = (name: string) => NEW.includes(name) || CHANGED.includes(name)
 const matches = (name: string) => (!onlyNew.value || isNew(name)) && name.toLowerCase().includes(search.value.trim().toLowerCase())
 const title = (name: string) => name.replace('BaseKit', '').replace('-trigger', '').replace('-', ' · ')
 const fresh = computed(() => names.value.filter(n => isNew(n) && matches(n)))
@@ -48,7 +51,7 @@ onMounted(() => {
     const name = block.dataset.shot!
     names.value.push(name)
     block.dataset.title = title(name)
-    if (isNew(name)) block.dataset.new = ''
+    if (isNew(name)) block.dataset.new = NEW.includes(name) ? 'new' : 'changed'
     observer.observe(block)
   }
 })
@@ -64,10 +67,10 @@ watch([search, onlyNew], () => {
     <aside class="space-y-4 border-default p-5 lg:sticky lg:top-0 lg:h-dvh lg:overflow-y-auto lg:border-e">
       <div>
         <h1 class="text-lg font-semibold">BaseKit</h1>
-        <p class="text-sm text-muted">{{ names.length }} samples, {{ NEW.length }} new</p>
+        <p class="text-sm text-muted">{{ names.length }} samples, {{ NEW.length }} new, {{ CHANGED.length }} changed</p>
       </div>
       <UInput v-model="search" icon="i-lucide-search" placeholder="Search" class="w-full" />
-      <USwitch v-model="onlyNew" label="New only" />
+      <USwitch v-model="onlyNew" label="New and changed only" />
       <div>
         <p id="gallery-motion" class="mb-1 text-xs font-medium text-muted">Motion</p>
         <div role="group" aria-labelledby="gallery-motion" class="grid grid-cols-4 gap-1 rounded-md bg-elevated p-1" data-test="motion-level">
@@ -79,7 +82,7 @@ watch([search, onlyNew], () => {
         </div>
       </div>
       <nav class="hidden space-y-4 text-sm lg:block">
-        <div v-for="group in [{ label: 'New', items: fresh }, { label: 'Existing', items: rest }]" v-show="group.items.length" :key="group.label">
+        <div v-for="group in [{ label: 'New and changed', items: fresh }, { label: 'Existing', items: rest }]" v-show="group.items.length" :key="group.label">
           <p class="mb-1 px-2 text-xs font-medium text-muted">{{ group.label }}</p>
           <button
             v-for="name in group.items" :key="name" type="button"
@@ -119,6 +122,8 @@ watch([search, onlyNew], () => {
   content: attr(data-title);
 }
 .gallery .shot.flex { flex-wrap: wrap; }
+/* The bar pulls itself up by 1.5rem and would cover the heading. */
+.gallery [data-shot='BaseKitPageBar']::before { margin-bottom: 2.5rem; }
 /* What is new comes first and carries the accent. */
 .gallery [data-new] {
   order: -1;
@@ -127,6 +132,6 @@ watch([search, onlyNew], () => {
 }
 .gallery [data-new]::before {
   color: var(--ui-text-highlighted);
-  content: attr(data-title) "  ·  new";
+  content: attr(data-title) "  ·  " attr(data-new);
 }
 </style>

@@ -99,4 +99,18 @@ describe('BaseKitPullToRefresh', () => {
     await nextTick()
     expect(wrapper.find('[data-icon="i-lucide-loader-circle"]').exists()).toBe(false)
   })
+
+  it('gives way ever harder past the threshold', () => {
+    const { scroller, wrapper } = setup(0)
+    const pullTo = (distance: number) => {
+      scroller.dispatchEvent(touch('touchmove', distance))
+      return (wrapper.vm as unknown as { pull: number }).pull
+    }
+    scroller.dispatchEvent(touch('touchstart', 0))
+    expect(pullTo(100)).toBe(50)
+    expect(pullTo(144)).toBe(72)
+    const [a, b, c] = [pullTo(200), pullTo(260), pullTo(2000)]
+    expect(b - a).toBeLessThan(a - 72)
+    expect(c).toBeLessThan(72 * 1.6)
+  })
 })

@@ -36,6 +36,15 @@ const dark = computed({
   set: (on) => { colorMode.preference = on ? 'dark' : 'light' },
 })
 const total = ref(1248)
+const barPending = ref(false)
+const barFeedback = ref<string | null>('Saved a moment ago')
+async function barSave(): Promise<void> {
+  barFeedback.value = null
+  barPending.value = true
+  await wait(900)
+  barPending.value = false
+  barFeedback.value = 'Saved'
+}
 const revealed = ref(0)
 const settled = ref(0)
 const query = ref('')
@@ -202,7 +211,7 @@ async function askSomething(): Promise<void> {
 <template>
   <div class="mx-auto max-w-3xl space-y-10 p-10">
     <div data-shot="BaseKitPageBar" class="shot">
-      <BaseKitPageBar title="Administrator" feedback="Saved a moment ago" @action="() => {}">
+      <BaseKitPageBar title="Administrator" :pending="barPending" :feedback="barFeedback" @action="barSave">
         <template #actions>
           <BaseKitBackLink to="/roles" />
         </template>
@@ -393,12 +402,6 @@ async function askSomething(): Promise<void> {
     <div data-shot="BaseKitAvatarStack" class="shot flex items-center gap-3">
       <BaseKitAvatarStack :items="crewFaces" label="Members" />
       <span class="text-sm text-muted">Seven people</span>
-    </div>
-
-    <div data-shot="BaseKitRubberBand" class="shot">
-      <BaseKitRubberBand class="h-44 max-w-sm rounded-lg border border-default bg-elevated/50">
-        <ul class="space-y-2 p-2"><li v-for="n in 8" :key="n" class="rounded-md bg-default px-3 py-2.5 text-sm">Entry {{ n }}</li></ul>
-      </BaseKitRubberBand>
     </div>
 
     <div data-shot="flyTo" class="shot flex items-end justify-between">
