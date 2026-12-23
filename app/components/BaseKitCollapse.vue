@@ -39,7 +39,7 @@ withDefaults(defineProps<{
   display: grid;
   grid-template-rows: 1fr;
   /* Never longer: `useDelayedCheck()` takes the row away after 350 ms. */
-  transition: grid-template-rows calc(320ms * min(var(--basekit-pace), 1)) ease, opacity calc(250ms * var(--basekit-fade)) ease;
+  transition: grid-template-rows calc(320ms * min(var(--basekit-pace), 1)) var(--basekit-ease), opacity calc(250ms * var(--basekit-fade)) var(--basekit-ease);
 }
 .basekit-collapse--closed {
   grid-template-rows: 0fr;

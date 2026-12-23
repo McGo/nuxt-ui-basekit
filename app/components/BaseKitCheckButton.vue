@@ -117,14 +117,13 @@ watch(() => props.checked, (now, before) => {
   box-shadow: none;
 }
 
-/* The circle gives once, so the tap is felt as well as seen. */
+/* The circle gives once, so the tap is felt as well as seen. It swings past its
+   size only at the motion level `max`: this is ticked off twenty times in a row. */
 .basekit-check__circle--pop {
-  animation: basekit-check-pop calc(320ms * var(--basekit-pace)) cubic-bezier(0.34, 1.56, 0.64, 1);
+  animation: basekit-check-pop calc(320ms * var(--basekit-pace)) var(--basekit-ease-move);
 }
 @keyframes basekit-check-pop {
-  0% { transform: scale(calc(1 - 0.3 * var(--basekit-travel))); }
-  60% { transform: scale(calc(1 + 0.15 * var(--basekit-travel))); }
-  100% { transform: scale(1); }
+  from { transform: scale(calc(1 - 0.25 * var(--basekit-travel))); }
 }
 
 /* A ring runs off the circle and fades. */

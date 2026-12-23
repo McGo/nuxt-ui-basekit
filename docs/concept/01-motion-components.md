@@ -1,6 +1,6 @@
 # Motion Components
 
-> Concept document — Status: **implemented** (four rounds, motion levels), changes to existing components proposed
+> Concept document — Status: **implemented** (four rounds, motion levels, existing components brought in line)
 
 ## Purpose
 
@@ -80,3 +80,4 @@ fails when a component states a duration without a factor.
 | 2026-12-23 | Initial concept |
 | 2026-12-23 | Remaining candidates built, motion levels proposed |
 | 2026-12-23 | Motion levels built |
+| 2026-12-23 | Existing components brought in line, rubber band dropped |

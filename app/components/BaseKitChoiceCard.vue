@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import type { BaseKitMotion } from '../utils/motion'
+
 /**
  * Pick one of a handful of variants, for the case where the variants can be
  * shown — themes, layouts, templates. A dropdown gives you names only; here
@@ -29,6 +31,9 @@
  *     </BaseKitChoiceCard>
  *   </div>
  *
+ * Once the choice has gone through, the button turns into the badge in the
+ * same place.
+ *
  * The card itself triggers nothing — the button does the choosing. Where a
  * choice takes effect for everyone at once, a stray click is otherwise made
  * quickly.
@@ -48,6 +53,8 @@ withDefaults(defineProps<{
   activeLabel?: string
   /** Aspect ratio of the preview area. */
   ratio?: string
+  /** How much moves, see `utils/motion.ts`. Inherited by default. */
+  motion?: BaseKitMotion
 }>(), {
   description: undefined,
   active: false,
@@ -66,6 +73,7 @@ defineEmits<{ apply: [] }>()
     :class="active
       ? 'border-primary-500 ring-1 ring-primary-500'
       : 'border-neutral-200 dark:border-neutral-800'"
+    :data-basekit-motion="motion"
     :aria-current="active ? 'true' : undefined"
   >
     <div :class="['overflow-hidden border-b border-neutral-200 dark:border-neutral-800', ratio]">
@@ -82,26 +90,55 @@ defineEmits<{ apply: [] }>()
         </p>
       </div>
 
-      <UBadge
-        v-if="active"
-        color="primary"
-        variant="subtle"
-        icon="i-lucide-check"
-        class="shrink-0"
-      >
-        {{ activeLabel }}
-      </UBadge>
-      <UButton
-        v-else
-        size="xs"
-        color="neutral"
-        variant="subtle"
-        class="shrink-0"
-        :loading="pending"
-        @click="$emit('apply')"
-      >
-        {{ applyLabel }}
-      </UButton>
+      <div class="basekit-choice-card__corner">
+        <Transition name="basekit-choice">
+          <UBadge
+            v-if="active"
+            color="primary"
+            variant="subtle"
+            icon="i-lucide-check"
+          >
+            {{ activeLabel }}
+          </UBadge>
+          <UButton
+            v-else
+            size="xs"
+            color="neutral"
+            variant="subtle"
+            :loading="pending"
+            @click="$emit('apply')"
+          >
+            {{ applyLabel }}
+          </UButton>
+        </Transition>
+      </div>
     </div>
   </div>
 </template>
+
+<style scoped>
+/* Both lie on top of each other while one turns into the other. */
+.basekit-choice-card__corner {
+  display: grid;
+  flex-shrink: 0;
+  align-items: center;
+  justify-items: end;
+}
+.basekit-choice-card__corner > * {
+  grid-area: 1 / 1;
+}
+.basekit-choice-enter-active,
+.basekit-choice-leave-active {
+  transition:
+    opacity calc(220ms * var(--basekit-fade)) var(--basekit-ease),
+    transform calc(220ms * var(--basekit-pace)) var(--basekit-ease-move);
+}
+.basekit-choice-leave-active {
+  pointer-events: none;
+}
+.basekit-choice-enter-from,
+.basekit-choice-leave-to {
+  opacity: 0;
+  transform: scale(calc(1 - 0.15 * var(--basekit-travel)));
+}
+</style>

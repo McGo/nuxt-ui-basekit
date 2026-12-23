@@ -18,7 +18,10 @@ const NEW = [
 ]
 
 /** Existing ones that behave differently since the last release. */
-const CHANGED = ['BaseKitTabs', 'BaseKitPageBar', 'BaseKitPullToRefresh']
+const CHANGED = [
+  'BaseKitTabs', 'BaseKitPageBar', 'BaseKitPullToRefresh', 'BaseKitFileUpload', 'BaseKitChoiceCard-change',
+  'BaseKitChart-values', 'BaseKitCheckButton', 'BaseKitStrike', 'BaseKitCollapse',
+]
 
 const names = ref<string[]>([])
 const search = ref('')

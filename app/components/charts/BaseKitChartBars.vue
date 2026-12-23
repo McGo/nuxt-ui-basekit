@@ -6,9 +6,14 @@
  * would have to be tilted. Every bar carries the **same** colour: the
  * categories have no order of their own, and a gradient by size would tell the
  * length a second time instead of adding anything.
+ *
+ * New values move the bars, and a row that overtakes another one changes places
+ * with it.
  */
 import { computed, ref } from 'vue'
 import { baseKitChartColor, useChartFormat } from '../../composables/useChartPalette'
+import type { BaseKitMotion } from '../../utils/motion'
+import BaseKitFlow from '../BaseKitFlow.vue'
 
 interface BarItem {
   key: string | number
@@ -22,6 +27,8 @@ const props = withDefaults(defineProps<{
   limit?: number
   moreLabel?: string
   emptyLabel?: string
+  /** How much moves, see `utils/motion.ts`. Inherited by default. */
+  motion?: BaseKitMotion
 }>(), {
   limit: 6,
   moreLabel: undefined,
@@ -49,12 +56,12 @@ const color = baseKitChartColor(0)
 </script>
 
 <template>
-  <div>
+  <div :data-basekit-motion="motion">
     <p v-if="!rows.length && props.emptyLabel" class="text-sm text-muted">
       {{ props.emptyLabel }}
     </p>
 
-    <ul v-else class="space-y-2.5">
+    <BaseKitFlow v-else tag="ul" class="space-y-2.5">
       <li
         v-for="row in rows"
         :key="row.key"
@@ -68,7 +75,7 @@ const color = baseKitChartColor(0)
              the track only hints and carries no second colour. -->
         <span class="h-2.5 w-full rounded-full bg-elevated">
           <span
-            class="block h-2.5 rounded-full transition-opacity duration-[calc(150ms*var(--basekit-fade))]"
+            class="basekit-bars__bar block h-2.5 rounded-full"
             :style="{
               width: `${Math.max(row.value > 0 ? 2 : 0, (row.value / max) * 100)}%`,
               backgroundColor: color,
@@ -81,6 +88,12 @@ const color = baseKitChartColor(0)
           {{ number(row.value) }}
         </span>
       </li>
-    </ul>
+    </BaseKitFlow>
   </div>
 </template>
+
+<style scoped>
+.basekit-bars__bar {
+  transition: width calc(600ms * var(--basekit-pace)) var(--basekit-ease), opacity calc(150ms * var(--basekit-fade)) linear;
+}
+</style>

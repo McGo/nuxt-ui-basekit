@@ -40,7 +40,7 @@ withDefaults(defineProps<{
   background-repeat: no-repeat;
   background-position: 0 58%;
   background-size: 0% 1.5px;
-  transition: background-size calc(450ms * var(--basekit-pace)) ease-in-out;
+  transition: background-size calc(450ms * var(--basekit-pace)) var(--basekit-ease);
 }
 .basekit-strike--on {
   background-size: 100% 1.5px;

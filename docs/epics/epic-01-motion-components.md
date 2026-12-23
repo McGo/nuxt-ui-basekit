@@ -1,7 +1,7 @@
 # Epic 01: Motion Components
 
 > Derived from: [Motion Components](../concept/01-motion-components.md)
-> Status: **in progress**
+> Status: **done**, except for trying it on a phone
 
 Every ticket includes a sample in the playground, tests and an entry in
 `COMPONENTS.md`.
@@ -72,16 +72,18 @@ elsewhere hardly anybody expects the gesture.
 - [x] `prefers-reduced-motion` caps the level at `light`
 - [x] The gallery has a switch to compare the levels
 
-## Open
-
-### [E-01.18] Bring existing components up to the same standard, in progress
-Changes what existing projects see, therefore separate.
+### [E-01.18] Bring existing components up to the same standard
+Changes what existing projects see.
 - [x] `BaseKitTabs`: the underline glides to the active tab
 - [x] `BaseKitPageBar`: confirmation in the button, the message fades in
 - [x] `BaseKitPullToRefresh`: rubber resistance, `BaseKitIconSwap`, reduced motion
-- [ ] `BaseKitFileUpload`: calm drag state without flicker, progress
-- [ ] `BaseKitChartMeter`, `BaseKitChartBars`: bars move to a new value
-- [ ] `BaseKitStatTile`: value through `BaseKitNumber`
-- [ ] `BaseKitCheckButton`: pop without overshoot
-- [ ] `BaseKitChoiceCard`: button turns into the badge
-- [ ] `BaseKitCollapse`, `BaseKitStrike`: curve from the token
+- [x] `BaseKitFileUpload`: calm drag state without flicker, progress
+- [x] `BaseKitChartMeter`, `BaseKitChartBars`: bars move to a new value
+- [x] `BaseKitStatTile`: value through `BaseKitNumber`
+- [x] `BaseKitCheckButton`: pop without overshoot
+- [x] `BaseKitChoiceCard`: button turns into the badge
+- [x] `BaseKitCollapse`, `BaseKitStrike`: curve from the token
+
+## Open
+
+- E-01.05, E-01.03 and `BaseKitPullToRefresh`: try the gestures on a real phone

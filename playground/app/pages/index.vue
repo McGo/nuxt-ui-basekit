@@ -36,6 +36,20 @@ const dark = computed({
   set: (on) => { colorMode.preference = on ? 'dark' : 'light' },
 })
 const total = ref(1248)
+const layout = ref('two')
+const uploaded = ref<number>()
+async function fakeFile(): Promise<void> {
+  await fakeUpload((p) => { uploaded.value = p })
+  uploaded.value = 100
+  await wait(400)
+  uploaded.value = undefined
+}
+const quarter = ref(0)
+const quarters = [
+  { pages: 148, used: 62, bars: [['Search', 4821], ['Direct', 3104], ['Links', 1260]] },
+  { pages: 1204, used: 171, bars: [['Search', 2210], ['Direct', 3980], ['Links', 3015]] },
+] as const
+const figures = computed(() => quarters[quarter.value]!)
 const barPending = ref(false)
 const barFeedback = ref<string | null>('Saved a moment ago')
 async function barSave(): Promise<void> {
@@ -517,6 +531,22 @@ async function askSomething(): Promise<void> {
       />
     </div>
 
+    <div data-shot="BaseKitChoiceCard-change" class="shot grid max-w-2xl grid-cols-2 gap-4">
+      <BaseKitChoiceCard
+        v-for="o in [{ id: 'one', title: 'One column' }, { id: 'two', title: 'Two columns' }]" :key="o.id"
+        :title="o.title" :active="layout === o.id" active-label="Active" apply-label="Apply" ratio="h-16" @apply="layout = o.id"
+      />
+    </div>
+
+    <div data-shot="BaseKitChart-values" class="shot space-y-5">
+      <UButton size="sm" color="neutral" variant="outline" @click="quarter = 1 - quarter">Other quarter</UButton>
+      <div class="grid gap-5 sm:grid-cols-2">
+        <BaseKitStatTile label="Pages" :value="figures.pages" icon="i-lucide-file-text" />
+        <BaseKitChartMeter :value="figures.used" :total="200" label="Storage used" hint="of 200 GB" />
+      </div>
+      <BaseKitChartBars :items="figures.bars.map(([label, value]) => ({ key: label, label, value }))" />
+    </div>
+
     <div data-shot="BaseKitPending" class="shot">
       <BaseKitPending label="Loading pages" size="inline" />
     </div>
@@ -594,7 +624,7 @@ async function askSomething(): Promise<void> {
     </div>
 
     <div data-shot="BaseKitFileUpload" class="shot max-w-sm">
-      <BaseKitFileUpload accept="image/*" label="Drop an image or choose a file" />
+      <BaseKitFileUpload accept="image/*" label="Drop an image or choose a file" :progress="uploaded" @select="fakeFile" />
     </div>
 
     <div data-shot="BaseKitBackLink" class="shot">

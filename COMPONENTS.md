@@ -239,7 +239,8 @@ in the default slot.
 
 Pick one of a handful of variants that can be *shown* — themes, layouts,
 templates. A dropdown gives you names only; here the preview sits right next
-to the label. The `preview` slot takes the rendering.
+to the label. The `preview` slot takes the rendering. Once a choice has gone
+through, its button turns into the badge in the same place.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/media/BaseKitChoiceCard-dark.png">
@@ -506,8 +507,9 @@ app: { head: { htmlAttrs: { 'data-basekit-motion': 'light' } } }
 Every component in this chapter takes `motion`, and so do the other ones that
 move: the cards, `BaseKitReveal`, `BaseKitDigest`, `BaseKitNextStep`,
 `BaseKitPending`, `BaseKitSortable`, `BaseKitSwipeRow`, `BaseKitCheckButton`,
-`BaseKitStrike`, `BaseKitCollapse`, `BaseKitTabs`, `BaseKitPageBar` and
-`BaseKitPullToRefresh`. Where only
+`BaseKitStrike`, `BaseKitCollapse`, `BaseKitTabs`, `BaseKitPageBar`,
+`BaseKitPullToRefresh`, `BaseKitFileUpload`, `BaseKitStatTile`,
+`BaseKitChoiceCard`, `BaseKitChartMeter` and `BaseKitChartBars`. Where only
 colours change on hover there is no prop, the level around them applies.
 `inkWipe()` and `flyTo()` use the level of the element they start from.
 
@@ -792,7 +794,7 @@ A bar chart with exactly one bar says no more than the number itself and costs
 four times the space. `tone` only colours when the value is above zero: *0 open
 items* is not a warning, it is the normal state. The dot next to the number
 carries the same message as the colour, because colour alone is none for
-red-green deficiency.
+red-green deficiency. A new value is counted to, unless `display` replaces it.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/media/BaseKitStatTile-dark.png">
@@ -950,13 +952,16 @@ File selection by click or drag and drop. Hands the files up through `select`
 and does **not** upload them itself — that stays with the caller, who knows
 whether this is an image or a video.
 
+Hand the way of the upload back in through `progress` (0 to 100): a bar runs in
+the same place and no further file is taken until it is `undefined` again.
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/media/BaseKitFileUpload-dark.png">
   <img alt="BaseKitFileUpload" src="docs/media/BaseKitFileUpload-light.png">
 </picture>
 
 ```vue
-<BaseKitFileUpload accept="image/*" @select="(files) => upload(files[0])" />
+<BaseKitFileUpload accept="image/*" :progress="percent" @select="(files) => upload(files[0])" />
 ```
 
 ---
@@ -1175,7 +1180,8 @@ Horizontal bars for nominal categories — roles, types, sources.
 Horizontal because the labels are names, and names under a vertical column
 would have to be tilted. All bars share **one** colour: the categories have no
 inherent order, and a gradient by size would tell the length a second time
-instead of adding information.
+instead of adding information. New values move the bars, and rows that overtake
+each other change places.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/media/BaseKitChartBars-dark.png">
@@ -1259,7 +1265,7 @@ A ratio against a known limit — *this many of that many*.
 
 A meter presupposes that a whole exists. Where none does (bytes without a
 quota, a count without a ceiling) the number belongs in a tile instead: a full
-bar would otherwise claim a limit had been reached.
+bar would otherwise claim a limit had been reached. The bar moves to a new value.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/media/BaseKitChartMeter-dark.png">

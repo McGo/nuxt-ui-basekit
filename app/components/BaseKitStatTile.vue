@@ -9,13 +9,14 @@
  * `tone` only colours when the number is above zero: "0 open items" is not a
  * warning, it is the normal state.
  *
- * `display` replaces the formatted number when the value needs a unit —
+ * A new value is counted up or down to. `display` replaces the formatted number when the value needs a unit —
  * bytes, a duration. The slot `trend` takes a `BaseKitChartSparkline` under
  * the number: the course next to the amount, in the same card.
  */
 import { computed } from 'vue'
 import { NuxtLink } from '#components'
-import { useChartFormat } from '../composables/useChartPalette'
+import BaseKitNumber from './BaseKitNumber.vue'
+import type { BaseKitMotion } from '../utils/motion'
 
 const props = withDefaults(defineProps<{
   label: string
@@ -26,6 +27,8 @@ const props = withDefaults(defineProps<{
   tone?: 'alert' | 'info' | 'neutral'
   /** Shown instead of the formatted value, e.g. "1.2 GB". */
   display?: string
+  /** How much moves, see `utils/motion.ts`. Inherited by default. */
+  motion?: BaseKitMotion
 }>(), {
   display: undefined,
   hint: undefined,
@@ -33,8 +36,6 @@ const props = withDefaults(defineProps<{
   icon: undefined,
   tone: 'neutral',
 })
-
-const { number } = useChartFormat()
 
 const valueClass = computed(() => {
   if (props.value === 0 || props.tone === 'neutral') return 'text-highlighted'
@@ -50,6 +51,7 @@ const flagged = computed(() => props.value > 0 && props.tone === 'alert')
   <component
     :is="props.href ? NuxtLink : 'div'"
     :to="props.href"
+    :data-basekit-motion="motion"
     class="block rounded-lg border border-default bg-default p-4 transition-colors duration-[calc(150ms*var(--basekit-fade))]"
     :class="props.href ? 'hover:bg-elevated/60' : ''"
   >
@@ -62,7 +64,8 @@ const flagged = computed(() => props.value > 0 && props.tone === 'alert')
 
     <p class="mt-2 flex items-center gap-1.5 text-2xl font-semibold" :class="valueClass">
       <UIcon v-if="flagged" name="i-lucide-alert-triangle" class="size-4 shrink-0" />
-      {{ props.display ?? number(props.value) }}
+      <template v-if="props.display !== undefined">{{ props.display }}</template>
+      <BaseKitNumber v-else :value="props.value" />
     </p>
 
     <div v-if="$slots.trend" class="mt-2">
