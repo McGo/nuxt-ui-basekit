@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { ModalProps } from '@nuxt/ui'
 import { computed, nextTick, ref, useTemplateRef, watch } from 'vue'
 import { useBaseKitLabels } from '../composables/useBaseKit'
 import { motionAt, type BaseKitMotion } from '../utils/motion'
@@ -57,7 +58,8 @@ let moves: Animation[] = []
 
 /** The dialog hangs at the end of the document and takes the level from the card. */
 const level = ref<BaseKitMotion>()
-const content = computed(() => ({ 'data-basekit-motion': level.value }))
+// From Nuxt UI 4.13 (reka-ui 2.11) `content` takes no data attributes in its type; they still reach the element
+const content = computed(() => ({ 'data-basekit-motion': level.value }) as ModalProps['content'])
 const dialog = () => panel.value?.closest<HTMLElement>('.basekit-expand')
 
 /** Moves the dialog between the place of the card and its own. */
