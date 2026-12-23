@@ -39,8 +39,8 @@ it:
 
 | Group | Components |
 |---|---|
-| Structure | `BaseKitPageBar` · `BaseKitTabs` · `BaseKitSectionTabs` · `BaseKitSettingRow` · `BaseKitFormSection` · `BaseKitEmptyState` · `BaseKitChoiceCard` · `BaseKitPending` |
-| Lists | `BaseKitDataTable` · `BaseKitSwipeRow` · `BaseKitStatTile` · `BaseKitCheckButton` · `BaseKitStrike` · `BaseKitCollapse` + `useDelayedCheck()` |
+| Structure | `BaseKitPageBar` · `BaseKitTabs` · `BaseKitSectionTabs` · `BaseKitSettingRow` · `BaseKitFormSection` · `BaseKitSection` · `BaseKitEmptyState` · `BaseKitChoiceCard` · `BaseKitPending` |
+| Lists | `BaseKitDataTable` · `BaseKitList` + `BaseKitListItem` · `BaseKitSwipeRow` · `BaseKitStatTile` · `BaseKitStatBand` · `BaseKitCheckButton` · `BaseKitStrike` · `BaseKitCollapse` + `useDelayedCheck()` |
 | Motion | `BaseKitFlow` · `BaseKitSwap` · `BaseKitIconSwap` · `BaseKitNumber` · `BaseKitDoneMark` · `BaseKitActionButton` · `BaseKitHoldButton` · `BaseKitThemeToggle` + `inkWipe()` · `BaseKitExpandCard` · `BaseKitProgressButton` · `BaseKitSearchExpand` · `BaseKitAvatarStack` · `useOptimistic()` · `flyTo()` |
 | Pickers | `BaseKitRecordPicker` · `BaseKitIconPicker` · `BaseKitFileUpload` |
 | Navigation | `BaseKitBackLink` · `BaseKitViewLink` · `BaseKitScopeBreadcrumb` |

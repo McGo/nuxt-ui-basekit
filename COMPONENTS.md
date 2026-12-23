@@ -7,10 +7,10 @@ import. Screenshots are generated from `playground/`; see
 Each file carries its own reasoning in the header comment: what it does, when
 it is the right choice, and when it is not. What follows is the short version.
 
-- [Structure](#structure) — [BaseKitPageBar](#basekitpagebar) · [BaseKitTabs](#basekittabs) · [BaseKitSectionTabs](#basekitsectiontabs) · [BaseKitSettingRow](#basekitsettingrow) · [BaseKitFormSection](#basekitformsection) · [BaseKitResizeHandle](#basekitresizehandle) · [BaseKitEmptyState](#basekitemptystate) · [BaseKitChoiceCard](#basekitchoicecard) · [BaseKitPending](#basekitpending) · [BaseKitNextStep](#basekitnextstep) · [BaseKitDigest](#basekitdigest) · [BaseKitReveal](#basekitreveal)
+- [Structure](#structure) — [BaseKitPageBar](#basekitpagebar) · [BaseKitTabs](#basekittabs) · [BaseKitSectionTabs](#basekitsectiontabs) · [BaseKitSettingRow](#basekitsettingrow) · [BaseKitFormSection](#basekitformsection) · [BaseKitSection](#basekitsection) · [BaseKitResizeHandle](#basekitresizehandle) · [BaseKitEmptyState](#basekitemptystate) · [BaseKitChoiceCard](#basekitchoicecard) · [BaseKitPending](#basekitpending) · [BaseKitNextStep](#basekitnextstep) · [BaseKitDigest](#basekitdigest) · [BaseKitReveal](#basekitreveal)
 - [Cards](#cards) — [BaseKitCard](#basekitcard) · [BaseKitRecordCard](#basekitrecordcard) · [BaseKitFoldCard](#basekitfoldcard) · [BaseKitExpandCard](#basekitexpandcard)
 - [Motion](#motion) — [BaseKitFlow](#basekitflow) · [BaseKitSwap](#basekitswap) · [BaseKitNumber](#basekitnumber) · [BaseKitDoneMark](#basekitdonemark) · [BaseKitIconSwap](#basekiticonswap) · [BaseKitActionButton](#basekitactionbutton) · [BaseKitHoldButton](#basekitholdbutton) · [BaseKitThemeToggle](#basekitthemetoggle) · [BaseKitProgressButton](#basekitprogressbutton) · [BaseKitSearchExpand](#basekitsearchexpand) · [BaseKitAvatarStack](#basekitavatarstack)
-- [Lists](#lists) — [BaseKitDataTable](#basekitdatatable) · [BaseKitSortable](#basekitsortable) · [BaseKitSwipeRow](#basekitswiperow) · [BaseKitStatTile](#basekitstattile) · [BaseKitCheckButton](#basekitcheckbutton) · [BaseKitStrike](#basekitstrike) · [BaseKitCollapse](#basekitcollapse)
+- [Lists](#lists) — [BaseKitDataTable](#basekitdatatable) · [BaseKitSortable](#basekitsortable) · [BaseKitSwipeRow](#basekitswiperow) · [BaseKitList](#basekitlist) · [BaseKitStatTile](#basekitstattile) · [BaseKitStatBand](#basekitstatband) · [BaseKitCheckButton](#basekitcheckbutton) · [BaseKitStrike](#basekitstrike) · [BaseKitCollapse](#basekitcollapse)
 - [Pickers](#pickers) — [BaseKitRecordPicker](#basekitrecordpicker) · [BaseKitIconPicker](#basekiticonpicker) · [BaseKitFileUpload](#basekitfileupload)
 - [Navigation](#navigation) — [BaseKitBackLink](#basekitbacklink) · [BaseKitViewLink](#basekitviewlink) · [BaseKitScopeBreadcrumb](#basekitscopebreadcrumb) · [BaseKitTabBar](#basekittabbar) · [BaseKitPullToRefresh](#basekitpulltorefresh)
 - [Confirmation](#confirmation) — [BaseKitConfirmModal](#basekitconfirmmodal)
@@ -177,6 +177,30 @@ page of boxes.
   <UFormField label="Users"><USelectMenu … /></UFormField>
   <UFormField label="Roles"><USelectMenu … /></UFormField>
 </BaseKitFormSection>
+```
+
+### BaseKitSection
+
+A section of a page: heading, an optional link beside it ("All news"), the
+content below. No surface and no border — sections part by heading and white
+space. A page where every section is a card is a page of boxes, and the one
+block that really stands apart, the next task or a form, has nothing left to
+stand out with.
+
+`BaseKitFormSection` is the same idea inside a form. This one is for a page:
+start page, side column, detail view. `id` labels the section through its
+heading, `as` sets the heading level, `dense` tightens it for a side column,
+and the slot `action` replaces the link.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/media/BaseKitSection-dark.png">
+  <img alt="BaseKitSection" src="docs/media/BaseKitSection-light.png">
+</picture>
+
+```vue
+<BaseKitSection id="latest" title="Latest" :link="{ label: 'All news', to: '/news' }">
+  <BaseKitList variant="plain">…</BaseKitList>
+</BaseKitSection>
 ```
 
 ### BaseKitOptionList
@@ -786,6 +810,39 @@ scroll the rest on a phone.
 />
 ```
 
+### BaseKitList
+
+Records of one kind as one surface with rules between them, filled with
+`BaseKitListItem`. The alternative, a card per record, turns six tasks into six
+boxes with six shadows, and the page reads as a pile rather than a list. The
+rule says "next item"; a gap plus a border says "something else".
+
+`BaseKitListItem` takes a title, a meta line and slots for `leading`,
+`overline` and `trailing`. With `to` the whole row is the link, with a chevron;
+a row with its own buttons should not take one. `tone` draws a short bar on the
+inner edge and never carries the message alone — a badge or the meta line says
+it in words. `as` makes the title a heading where the rows belong in the page
+outline, and `muted` lets a settled row step back.
+
+`variant="plain"` keeps the rules and drops the surface, for a list inside
+something that already is one. `bleed` runs the list to the screen edge below
+`sm`, by `--basekit-list-bleed` (1rem). Records compared column by column
+belong in `BaseKitDataTable`.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/media/BaseKitList-dark.png">
+  <img alt="BaseKitList" src="docs/media/BaseKitList-light.png">
+</picture>
+
+```vue
+<BaseKitList bleed>
+  <BaseKitListItem title="Meter reading, week 2" meta="2 days overdue" tone="error" to="/tasks/3">
+    <template #trailing><UBadge color="error" variant="subtle">Overdue</UBadge></template>
+  </BaseKitListItem>
+  <BaseKitListItem title="Window display" meta="due in 2 days" to="/tasks/4" />
+</BaseKitList>
+```
+
 ### BaseKitStatTile
 
 A number with a label — the right shape for a single value.
@@ -803,6 +860,32 @@ red-green deficiency. A new value is counted to, unless `display` replaces it.
 
 ```vue
 <BaseKitStatTile label="Broken links" :value="3" tone="alert" icon="i-lucide-unlink" />
+```
+
+### BaseKitStatBand
+
+Several figures as one band with rules between them. Four `BaseKitStatTile`s
+side by side are four boxes saying one thing — here is where you stand. The
+band says it once. One line from `sm`, two by two below; an entry with `to` is
+a link as a whole.
+
+`tone: 'alert'` and `display` work as on the tile: colour only above zero, with
+an icon beside it. The slot `item` replaces an entry for a band of short facts
+rather than numbers. `label` names the group for screen readers.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/media/BaseKitStatBand-dark.png">
+  <img alt="BaseKitStatBand" src="docs/media/BaseKitStatBand-light.png">
+</picture>
+
+```vue
+<BaseKitStatBand
+  label="Where you stand"
+  :items="[
+    { key: 'todo', label: 'To do', value: 4, hint: 'tasks', to: '/tasks' },
+    { key: 'late', label: 'Overdue', value: 1, tone: 'alert', hint: 'do this first' },
+  ]"
+/>
 ```
 
 ### BaseKitSwipeRow

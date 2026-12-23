@@ -609,6 +609,41 @@ async function askSomething(): Promise<void> {
       />
     </div>
 
+    <div data-shot="BaseKitStatBand" class="shot">
+      <BaseKitStatBand
+        label="Where you stand"
+        :items="[
+          { key: 'todo', label: 'To do', value: 4, hint: 'tasks', to: '/' },
+          { key: 'late', label: 'Overdue', value: 1, hint: 'do this first', tone: 'alert', to: '/' },
+          { key: 'coupons', label: 'Coupons', value: 9, hint: 'next expiry 17 Jan' },
+          { key: 'news', label: 'Unread news', value: 4, hint: 'since your last visit' },
+        ]"
+      />
+    </div>
+
+    <div data-shot="BaseKitList" class="shot max-w-xl">
+      <BaseKitList>
+        <BaseKitListItem title="Meter reading, week 2" meta="due 11 Jan · 2 days overdue" tone="error" to="/">
+          <template #trailing><UBadge color="error" variant="subtle" size="sm">Overdue</UBadge></template>
+        </BaseKitListItem>
+        <BaseKitListItem title="Window display: January campaign" meta="due 15 Jan · in 2 days" to="/" />
+        <BaseKitListItem title="Check energy labels on phones" meta="due 22 Jan · in 9 days" to="/" />
+        <BaseKitListItem title="Risk assessment 2026" meta="done 4 Jan" muted to="/" />
+      </BaseKitList>
+    </div>
+
+    <div data-shot="BaseKitSection" class="shot grid gap-8 sm:grid-cols-2">
+      <BaseKitSection id="shot-section-news" title="Latest" :link="{ label: 'All news', to: '/' }">
+        <BaseKitList variant="plain">
+          <BaseKitListItem title="Switch off the LED wall lights" meta="11 Jan · Shop fittings" to="/" />
+          <BaseKitListItem title="Window display: January campaign" meta="8 Jan · Window" to="/" />
+        </BaseKitList>
+      </BaseKitSection>
+      <BaseKitSection id="shot-section-coupons" title="Coupons" description="9 coupons available. The next one expires on 17 Jan." dense>
+        <UButton size="sm" color="neutral" variant="outline" icon="i-lucide-ticket">Open coupons</UButton>
+      </BaseKitSection>
+    </div>
+
     <div data-shot="BaseKitStatTile" class="shot grid grid-cols-3 gap-4">
       <BaseKitStatTile label="Pages" :value="148" icon="i-lucide-file-text" />
       <BaseKitStatTile label="Drafts" :value="12" hint="not public" icon="i-lucide-pencil" />
