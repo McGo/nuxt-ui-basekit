@@ -16,6 +16,30 @@ import type { BaseKitDataColumn } from 'nuxt-ui-basekit/app/components/BaseKitDa
 const foldOpen = ref(true)
 const swap = ref<'text' | 'form'>('text')
 const done = ref(false)
+const copied = ref(false)
+const playing = ref(false)
+const articlePending = ref(true)
+const projects = ref(['Old brochure', 'Summer draft', 'Test import'])
+const swipeActions = [
+  { key: 'archive', label: 'Archive', icon: 'i-lucide-archive', color: 'primary' as const },
+  { key: 'delete', label: 'Delete', icon: 'i-lucide-trash-2', color: 'error' as const },
+]
+const inbox = ref([
+  { id: 1, title: 'Team offsite', text: 'Dates are locked in', icon: 'i-lucide-message-square', open: false },
+  { id: 2, title: 'Invoice ready', text: 'Due at the end of the month', icon: 'i-lucide-file-text', open: true },
+  { id: 3, title: 'New playlist', text: '18 songs for the edit', icon: 'i-lucide-music', open: false },
+])
+const colorMode = useColorMode()
+const dark = computed({
+  get: () => colorMode.value === 'dark',
+  set: (on) => { colorMode.preference = on ? 'dark' : 'light' },
+})
+const milk = ref(false)
+const folded = ref(true)
+const paneWidth = ref(260)
+const tabBar = ref('home')
+const scroller = useTemplateRef<HTMLElement>('scroller')
+const wait = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms))
 const steps = ref(['New', 'In progress', 'To review', 'Done'].map(name => ({ id: name, name })))
 const people = ref(['Anna', 'Ben', 'Carla', 'Deniz', 'Emil', 'Frida'])
 const onlyShort = ref(false)
@@ -252,6 +276,60 @@ async function askSomething(): Promise<void> {
       <UButton size="sm" color="neutral" variant="outline" @click="done = !done">{{ done ? 'Reopen' : 'Finish' }}</UButton>
     </div>
 
+    <div data-shot="BaseKitIconSwap" class="shot flex items-center gap-3">
+      <UButton color="neutral" variant="outline" :aria-label="copied ? 'Copied' : 'Copy'" @click="copied = !copied">
+        <BaseKitIconSwap :name="copied ? 'i-lucide-check' : 'i-lucide-copy'" />
+      </UButton>
+      <UButton color="neutral" variant="outline" :aria-label="playing ? 'Pause' : 'Play'" @click="playing = !playing">
+        <BaseKitIconSwap :name="playing ? 'i-lucide-pause' : 'i-lucide-play'" />
+      </UButton>
+    </div>
+
+    <div data-shot="BaseKitActionButton" class="shot flex items-center gap-3">
+      <BaseKitActionButton color="neutral" :action="() => wait(80)" />
+      <BaseKitActionButton :action="() => wait(1200)" label="Send" done-label="Sent" icon="i-lucide-send" />
+      <span class="text-sm text-muted">The first answers at once, the second takes a second.</span>
+    </div>
+
+    <div data-shot="BaseKitHoldButton" class="shot flex items-center gap-3">
+      <BaseKitHoldButton label="Hold to delete" icon="i-lucide-trash-2" :disabled="!projects.length" @confirm="projects.shift()" />
+      <span class="text-sm text-muted">{{ projects.length ? `Next: ${projects[0]}` : 'Nothing left to delete' }}</span>
+    </div>
+
+    <div data-shot="BaseKitThemeToggle" class="shot flex items-center gap-3">
+      <ClientOnly><BaseKitThemeToggle v-model:dark="dark" variant="outline" /></ClientOnly>
+      <span class="text-sm text-muted">The new theme spreads out from the button.</span>
+    </div>
+
+    <div data-shot="BaseKitSwipeRow" class="shot">
+      <BaseKitFlow tag="ul" class="divide-y divide-default overflow-hidden rounded-lg border border-default">
+        <li v-for="m in inbox" :key="m.id">
+          <BaseKitSwipeRow v-model:open="m.open" :actions="swipeActions" @select="inbox = inbox.filter(i => i.id !== m.id)">
+            <div class="flex items-center gap-3 px-4 py-3">
+              <UIcon :name="m.icon" class="size-5 text-muted" />
+              <div><p class="text-sm font-medium">{{ m.title }}</p><p class="text-xs text-muted">{{ m.text }}</p></div>
+            </div>
+          </BaseKitSwipeRow>
+        </li>
+      </BaseKitFlow>
+    </div>
+
+    <div data-shot="BaseKitCheckButton" class="shot flex items-center gap-2">
+      <BaseKitCheckButton :checked="milk" @toggle="milk = !milk" />
+      <BaseKitStrike :active="milk">Two litres of milk</BaseKitStrike>
+    </div>
+
+    <div data-shot="BaseKitStrike" class="shot flex items-center gap-3 text-sm">
+      <UButton size="sm" color="neutral" variant="outline" @click="milk = !milk">{{ milk ? 'Undo' : 'Strike' }}</UButton>
+      <BaseKitStrike :active="milk">Call the printer about the second proof</BaseKitStrike>
+    </div>
+
+    <div data-shot="BaseKitCollapse" class="shot space-y-3">
+      <UButton size="sm" color="neutral" variant="outline" @click="folded = !folded">{{ folded ? 'Fold' : 'Unfold' }}</UButton>
+      <BaseKitCollapse :open="folded"><p class="rounded-lg border border-default px-4 py-3 text-sm">This row folds away to nothing.</p></BaseKitCollapse>
+      <p class="text-sm">What stands below follows.</p>
+    </div>
+
     <div data-shot="BaseKitTabs" class="shot">
       <BaseKitTabs v-model="tab" :items="tabs">
         <template #overview>
@@ -335,6 +413,55 @@ async function askSomething(): Promise<void> {
 
     <div data-shot="BaseKitPending" class="shot">
       <BaseKitPending label="Loading pages" size="inline" />
+    </div>
+
+    <div data-shot="BaseKitPending-skeleton" class="shot space-y-3">
+      <UButton size="sm" color="neutral" variant="outline" @click="articlePending = !articlePending">{{ articlePending ? 'Data arrives' : 'Load again' }}</UButton>
+      <BaseKitPending :pending="articlePending" class="max-w-sm">
+        <template #skeleton>
+          <div class="space-y-3 rounded-lg border border-default p-3">
+            <USkeleton class="h-32" />
+            <div class="flex items-center gap-3"><USkeleton class="size-9 rounded-full" /><div class="space-y-2"><USkeleton class="h-4 w-36" /><USkeleton class="h-3 w-24" /></div></div>
+            <div class="space-y-2 py-0.5"><USkeleton class="h-3.5" /><USkeleton class="h-3.5 w-2/3" /></div>
+          </div>
+        </template>
+        <div class="space-y-3 rounded-lg border border-default p-3">
+          <div class="h-32 rounded-md bg-linear-to-br from-orange-300 to-orange-600" />
+          <div class="flex items-center gap-3"><div class="size-9 rounded-full bg-indigo-500" /><div><p class="text-sm font-medium">Halo lamp</p><p class="text-xs text-muted">Studio, 2 min read</p></div></div>
+          <p class="text-sm text-muted">Hand-blown glass, warm light and a dimmer that remembers where it was.</p>
+        </div>
+      </BaseKitPending>
+    </div>
+
+    <div data-shot="BaseKitResizeHandle" class="shot">
+      <div class="flex h-28 overflow-hidden rounded-lg border border-default text-sm">
+        <p class="min-w-0 flex-1 p-4">Content</p>
+        <BaseKitResizeHandle v-model:width="paneWidth" :min="160" :max="420" :reset="260" />
+        <p class="shrink-0 bg-muted p-4" :style="{ width: `${paneWidth}px` }">Settings, {{ Math.round(paneWidth) }} px</p>
+      </div>
+    </div>
+
+    <div data-shot="BaseKitTabBar" class="shot">
+      <BaseKitTabBar
+        class="max-w-sm" label="Example"
+        :items="[
+          { key: 'home', label: 'Home', icon: 'i-lucide-house', active: tabBar === 'home' },
+          { key: 'inbox', label: 'Inbox', icon: 'i-lucide-inbox', badge: 2, active: tabBar === 'inbox' },
+          { key: 'more', label: 'More', icon: 'i-lucide-menu', active: tabBar === 'more' },
+        ]"
+        @select="tabBar = $event"
+      />
+    </div>
+
+    <div data-shot="BaseKitPullToRefresh" class="shot">
+      <div ref="scroller" class="h-40 max-w-sm overflow-y-auto rounded-lg border border-default">
+        <BaseKitPullToRefresh :target="scroller" :refresh="() => wait(1200)" />
+        <p v-for="n in 8" :key="n" class="border-b border-default px-4 py-3 text-sm">{{ n === 1 ? 'Pull down here, touch only' : `Entry ${n}` }}</p>
+      </div>
+    </div>
+
+    <div data-shot="BaseKitTextDiff" class="shot text-sm">
+      <BaseKitTextDiff before="The office is open on Monday from nine to five." after="The office is open on Monday and Friday from ten to five." />
     </div>
 
     <div data-shot="BaseKitDataTable" class="shot">

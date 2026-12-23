@@ -40,7 +40,8 @@ it:
 | Group | Components |
 |---|---|
 | Structure | `BaseKitPageBar` · `BaseKitTabs` · `BaseKitSectionTabs` · `BaseKitSettingRow` · `BaseKitFormSection` · `BaseKitEmptyState` · `BaseKitChoiceCard` · `BaseKitPending` |
-| Lists | `BaseKitDataTable` · `BaseKitStatTile` · `BaseKitCheckButton` · `BaseKitStrike` · `BaseKitCollapse` + `useDelayedCheck()` |
+| Lists | `BaseKitDataTable` · `BaseKitSwipeRow` · `BaseKitStatTile` · `BaseKitCheckButton` · `BaseKitStrike` · `BaseKitCollapse` + `useDelayedCheck()` |
+| Motion | `BaseKitFlow` · `BaseKitSwap` · `BaseKitIconSwap` · `BaseKitNumber` · `BaseKitDoneMark` · `BaseKitActionButton` · `BaseKitHoldButton` · `BaseKitThemeToggle` + `inkWipe()` |
 | Pickers | `BaseKitRecordPicker` · `BaseKitIconPicker` · `BaseKitFileUpload` |
 | Navigation | `BaseKitBackLink` · `BaseKitViewLink` · `BaseKitScopeBreadcrumb` |
 | Confirmation | `BaseKitConfirmModal` + `useConfirm()` |
@@ -133,6 +134,9 @@ screenshots in [COMPONENTS.md](https://github.com/McGo/nuxt-ui-basekit/blob/main
 ```bash
 cd playground && npm install && npm run dev
 ```
+
+`/gallery` shows the same samples with a searchable list and puts what is new
+at the top.
 
 ### Lockfile
 

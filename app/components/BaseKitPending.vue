@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { useBaseKitLabels } from '../composables/useBaseKit'
+
 /**
  * A loading state for a page or a section of one.
  *
@@ -20,6 +22,20 @@
  *
  * Set `label` only where the operation takes a while and has a name ("Searching").
  * On an ordinary form the bare spinner is more honest than a word nobody reads.
+ *
+ * Where the shape of the content is known, the `skeleton` slot draws it in
+ * advance:
+ *
+ *   <BaseKitPending :pending="pending">
+ *     <template #skeleton><USkeleton class="h-40" /> …</template>
+ *     <ArticleCard :article="article" />
+ *   </BaseKitPending>
+ *
+ * One sheen runs across all of it, and once the data is in, the content takes
+ * over from top to bottom in the same place. That only works when both have
+ * the same measurements; a skeleton that is taller than its content makes the
+ * page jump after all. `size` does not apply here, the skeleton has a height
+ * of its own.
  */
 withDefaults(defineProps<{
   /** While true, the spinner stands in for the content. */
@@ -36,11 +52,30 @@ withDefaults(defineProps<{
   label: undefined,
   size: 'page',
 })
+
+defineSlots<{
+  default?: () => unknown
+  /** The shape of the content while it is on its way, instead of the spinner. */
+  skeleton?: () => unknown
+}>()
+
+const labels = useBaseKitLabels()
 </script>
 
 <template>
+  <div v-if="$slots.skeleton" class="basekit-pending" :aria-busy="pending" data-test="pending-handoff">
+    <span class="sr-only" role="status">{{ pending ? label ?? labels.loading : '' }}</span>
+    <Transition name="basekit-handoff">
+      <div v-if="pending" class="basekit-pending__skeleton" aria-hidden="true" data-test="pending-skeleton">
+        <slot name="skeleton" />
+      </div>
+      <div v-else class="basekit-pending__content">
+        <slot />
+      </div>
+    </Transition>
+  </div>
   <div
-    v-if="pending"
+    v-else-if="pending"
     class="flex flex-col items-center justify-center gap-3 text-muted"
     :class="size === 'page' ? 'min-h-64 py-12' : 'min-h-24 py-6'"
     role="status"
@@ -51,3 +86,62 @@ withDefaults(defineProps<{
   </div>
   <slot v-else />
 </template>
+
+<style scoped>
+.basekit-pending {
+  position: relative;
+}
+.basekit-pending__content {
+  display: flow-root;
+}
+.basekit-pending__skeleton {
+  position: relative;
+  display: flow-root;
+  overflow: clip;
+}
+/* One sheen for all of it. The pulse of `USkeleton` would work against it. */
+.basekit-pending__skeleton :deep(.animate-pulse) {
+  animation: none;
+}
+.basekit-pending__skeleton::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 30%, color-mix(in srgb, var(--ui-bg) 70%, transparent) 50%, transparent 70%);
+  content: "";
+  transform: translateX(-100%);
+  animation: basekit-pending-sheen 1500ms ease-in-out infinite;
+}
+@keyframes basekit-pending-sheen {
+  to { transform: translateX(100%); }
+}
+
+/* The same edge runs down both: above it the content, below it the skeleton. */
+.basekit-handoff-enter-active {
+  mask-image: linear-gradient(to bottom, #000 34%, transparent 66%);
+  mask-size: 100% 300%;
+  animation: basekit-handoff 620ms ease-in-out both;
+}
+.basekit-handoff-leave-active {
+  position: absolute;
+  inset: 0;
+  mask-image: linear-gradient(to bottom, transparent 34%, #000 66%);
+  mask-size: 100% 300%;
+  pointer-events: none;
+  animation: basekit-handoff 620ms ease-in-out both;
+}
+@keyframes basekit-handoff {
+  from { mask-position: 0 100%; }
+  to { mask-position: 0 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .basekit-pending__skeleton::after,
+  .basekit-handoff-enter-active,
+  .basekit-handoff-leave-active {
+    animation: none;
+  }
+  .basekit-handoff-enter-active {
+    mask-image: none;
+  }
+}
+</style>

@@ -147,3 +147,18 @@
     transition: none;
   }
 }
+
+/* Ink wipe (`BaseKitThemeToggle`, `inkWipe()`). The new page is uncovered by a
+ * growing outline, so the browser's own cross-fade is off. The colour
+ * transitions underneath are off too, or buttons lag behind the new theme. */
+.basekit-wipe::view-transition-old(root),
+.basekit-wipe::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+.basekit-wipe,
+.basekit-wipe *,
+.basekit-wipe *::before,
+.basekit-wipe *::after {
+  transition: none !important;
+}

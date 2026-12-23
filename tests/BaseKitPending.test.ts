@@ -53,4 +53,21 @@ describe('BaseKitPending', () => {
     expect(render({ pending: true, size: 'page' }).find('[role="status"]').classes()).toContain('min-h-64')
     expect(render({ pending: true, size: 'inline' }).find('[role="status"]').classes()).toContain('min-h-24')
   })
+
+  it('draws the shape of the content instead of the spinner when given one', async () => {
+    const w = mount(BaseKitPending, {
+      props: { pending: true },
+      slots: { default: '<p class="inhalt">Formular</p>', skeleton: '<i class="form" />' },
+      global: { stubs: { UIcon } },
+    })
+    expect(w.find('.form').exists()).toBe(true)
+    expect(w.find('.inhalt').exists()).toBe(false)
+    expect(w.find('[data-icon]').exists()).toBe(false)
+    expect(w.get('[role="status"]').text()).toBe('Loading…')
+
+    await w.setProps({ pending: false })
+    expect(w.find('.form').exists()).toBe(false)
+    expect(w.find('.inhalt').exists()).toBe(true)
+    expect(w.get('[role="status"]').text()).toBe('')
+  })
 })

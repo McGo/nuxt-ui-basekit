@@ -47,6 +47,15 @@ export interface BaseKitLabels {
    * saving, so that is what it says until a page names its own.
    */
   save: string
+  /** `BaseKitActionButton` once the action went through. */
+  saved: string
+  /** `BaseKitHoldButton`: the label when the caller gives none. */
+  hold: string
+  /** `BaseKitHoldButton` after a bare click, from a screen reader for example. */
+  holdAgain: string
+  /** `BaseKitThemeToggle`: what a click does. */
+  themeDark: string
+  themeLight: string
   /** Heading of the confirmation when the caller passes none. */
   confirmTitle: string
   /** Body of the confirmation when the caller passes none. */
@@ -171,6 +180,11 @@ export const BASEKIT_DEFAULTS: BaseKitConfig = {
     cancel: 'Cancel',
     confirm: 'Confirm',
     save: 'Save',
+    saved: 'Saved',
+    hold: 'Hold to confirm',
+    holdAgain: 'Press again to confirm',
+    themeDark: 'Switch to dark mode',
+    themeLight: 'Switch to light mode',
     confirmTitle: 'Are you sure?',
     confirmBody: 'This action cannot be undone.',
     empty: 'Nothing here yet',

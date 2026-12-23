@@ -9,8 +9,8 @@ it is the right choice, and when it is not. What follows is the short version.
 
 - [Structure](#structure) — [BaseKitPageBar](#basekitpagebar) · [BaseKitTabs](#basekittabs) · [BaseKitSectionTabs](#basekitsectiontabs) · [BaseKitSettingRow](#basekitsettingrow) · [BaseKitFormSection](#basekitformsection) · [BaseKitResizeHandle](#basekitresizehandle) · [BaseKitEmptyState](#basekitemptystate) · [BaseKitChoiceCard](#basekitchoicecard) · [BaseKitPending](#basekitpending) · [BaseKitNextStep](#basekitnextstep) · [BaseKitDigest](#basekitdigest) · [BaseKitReveal](#basekitreveal)
 - [Cards](#cards) — [BaseKitCard](#basekitcard) · [BaseKitRecordCard](#basekitrecordcard) · [BaseKitFoldCard](#basekitfoldcard)
-- [Motion](#motion) — [BaseKitFlow](#basekitflow) · [BaseKitSwap](#basekitswap) · [BaseKitNumber](#basekitnumber) · [BaseKitDoneMark](#basekitdonemark)
-- [Lists](#lists) — [BaseKitDataTable](#basekitdatatable) · [BaseKitSortable](#basekitsortable) · [BaseKitStatTile](#basekitstattile) · [BaseKitCheckButton](#basekitcheckbutton) · [BaseKitStrike](#basekitstrike) · [BaseKitCollapse](#basekitcollapse)
+- [Motion](#motion) — [BaseKitFlow](#basekitflow) · [BaseKitSwap](#basekitswap) · [BaseKitNumber](#basekitnumber) · [BaseKitDoneMark](#basekitdonemark) · [BaseKitIconSwap](#basekiticonswap) · [BaseKitActionButton](#basekitactionbutton) · [BaseKitHoldButton](#basekitholdbutton) · [BaseKitThemeToggle](#basekitthemetoggle)
+- [Lists](#lists) — [BaseKitDataTable](#basekitdatatable) · [BaseKitSortable](#basekitsortable) · [BaseKitSwipeRow](#basekitswiperow) · [BaseKitStatTile](#basekitstattile) · [BaseKitCheckButton](#basekitcheckbutton) · [BaseKitStrike](#basekitstrike) · [BaseKitCollapse](#basekitcollapse)
 - [Pickers](#pickers) — [BaseKitRecordPicker](#basekitrecordpicker) · [BaseKitIconPicker](#basekiticonpicker) · [BaseKitFileUpload](#basekitfileupload)
 - [Navigation](#navigation) — [BaseKitBackLink](#basekitbacklink) · [BaseKitViewLink](#basekitviewlink) · [BaseKitScopeBreadcrumb](#basekitscopebreadcrumb) · [BaseKitTabBar](#basekittabbar) · [BaseKitPullToRefresh](#basekitpulltorefresh)
 - [Confirmation](#confirmation) — [BaseKitConfirmModal](#basekitconfirmmodal)
@@ -271,6 +271,22 @@ ordinary form the bare spinner is more honest than a word nobody reads.
 </BaseKitPending>
 ```
 
+Where the shape of the content is known, the `skeleton` slot draws it in
+advance. Once the data is in, the content takes over from top to bottom in the
+same place. Give both the same measurements, or the page jumps after all.
+
+```vue
+<BaseKitPending :pending="pending">
+  <template #skeleton><USkeleton class="h-40" /></template>
+  <ArticleCard :article="article" />
+</BaseKitPending>
+```
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/media/BaseKitPending-skeleton-dark.png">
+  <img alt="BaseKitPending-skeleton" src="docs/media/BaseKitPending-skeleton-light.png">
+</picture>
+
 ### BaseKitNextStep
 
 What a record needs right now, and the buttons that move it on. A detail page
@@ -413,6 +429,11 @@ Everything here shares `--basekit-ease`, `--basekit-motion` and
 | Rows arrive, leave, change places | `BaseKitFlow` |
 | The user puts rows in order | `BaseKitSortable` |
 | One thing replaces another in the same spot | `BaseKitSwap` |
+| One icon turns into another | `BaseKitIconSwap` |
+| A button did its work | `BaseKitActionButton` |
+| Something must not happen by accident | `BaseKitHoldButton` |
+| Light turns to dark | `BaseKitThemeToggle` |
+| Data arrives where a skeleton stood | `BaseKitPending` with `skeleton` |
 | A number changes | `BaseKitNumber` |
 | Something is finished | `BaseKitDoneMark`, `BaseKitStrike`, `BaseKitCheckButton` |
 | Something folds away | `BaseKitCollapse`, `BaseKitFoldCard` |
@@ -458,6 +479,85 @@ A tick that draws itself when `done` turns true. Also built into
 ```vue
 <BaseKitDoneMark :done="!!task.closed_at" />
 ```
+
+### BaseKitIconSwap
+
+An icon that turns into another one: the old one shrinks into a blur, the new
+one comes out of it. Runs when `name` changes, never on the first render. The
+icon is decoration, so the control around it needs the label.
+
+```vue
+<UButton :aria-label="copied ? 'Copied' : 'Copy'" @click="copy">
+  <BaseKitIconSwap :name="copied ? 'i-lucide-check' : 'i-lucide-copy'" />
+</UButton>
+```
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/media/BaseKitIconSwap-dark.png">
+  <img alt="BaseKitIconSwap" src="docs/media/BaseKitIconSwap-light.png">
+</picture>
+
+### BaseKitActionButton
+
+A button that confirms its own work. `action` returns a promise; once it
+resolves the button turns green, the tick draws itself and one pulse runs off
+the edge. After `hold` (1800 ms) it is back. Resolving to `false` confirms
+nothing, a rejection goes on to Vue's error handler. The button keeps its width
+throughout. Labels default to `labels.save` and `labels.saved`; `size`,
+`variant` and the rest reach the `UButton`.
+
+```vue
+<BaseKitActionButton :action="save" />
+<BaseKitActionButton :action="send" label="Send" done-label="Sent" icon="i-lucide-send" />
+```
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/media/BaseKitActionButton-dark.png">
+  <img alt="BaseKitActionButton" src="docs/media/BaseKitActionButton-light.png">
+</picture>
+
+### BaseKitHoldButton
+
+A button that has to be held. The fill runs while it is held, letting go early
+lets it run back and nothing has happened. Space and Enter are held the same
+way. A screen reader sends a bare click instead: that one arms the button, a
+second one confirms. A double click never does. For consequences that need a
+sentence of explanation, `useConfirm()` stays the better choice.
+
+```vue
+<BaseKitHoldButton label="Hold to delete" icon="i-lucide-trash-2" @confirm="remove" />
+```
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/media/BaseKitHoldButton-dark.png">
+  <img alt="BaseKitHoldButton" src="docs/media/BaseKitHoldButton-light.png">
+</picture>
+
+### BaseKitThemeToggle
+
+Switches between light and dark, and the new theme spreads out from the button
+like ink. Uses the View Transitions of the browser; without them, or under
+reduced motion, the theme simply changes. For a switch somewhere else there is
+`inkWipe(change, element)` in `nuxt-ui-basekit/app/utils/ink-wipe`.
+
+```vue
+<script setup lang="ts">
+const mode = useColorMode()
+const dark = computed({
+  get: () => mode.value === 'dark',
+  set: (on) => { mode.preference = on ? 'dark' : 'light' },
+})
+</script>
+
+<template>
+  <ClientOnly><BaseKitThemeToggle v-model:dark="dark" /></ClientOnly>
+</template>
+```
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/media/BaseKitThemeToggle-dark.png">
+  <img alt="BaseKitThemeToggle" src="docs/media/BaseKitThemeToggle-light.png">
+</picture>
 
 ---
 
@@ -539,6 +639,29 @@ red-green deficiency.
 ```vue
 <BaseKitStatTile label="Broken links" :value="3" tone="alert" icon="i-lucide-unlink" />
 ```
+
+### BaseKitSwipeRow
+
+A row that slides aside and shows what can be done with it. The actions stretch
+in behind the finger; distance and speed decide whether it stays open. A long
+swipe triggers nothing by itself. One row at most is open. The actions are real
+buttons in the tab order, but nobody sees that a row can be swiped, so offer
+them in a second, visible place too.
+
+```vue
+<BaseKitSwipeRow
+  :actions="[
+    { key: 'archive', label: 'Archive', icon: 'i-lucide-archive', color: 'primary' },
+    { key: 'delete', label: 'Delete', icon: 'i-lucide-trash-2', color: 'error' },
+  ]"
+  @select="key => run(key, mail)"
+>…</BaseKitSwipeRow>
+```
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/media/BaseKitSwipeRow-dark.png">
+  <img alt="BaseKitSwipeRow" src="docs/media/BaseKitSwipeRow-light.png">
+</picture>
 
 ### BaseKitCheckButton
 
