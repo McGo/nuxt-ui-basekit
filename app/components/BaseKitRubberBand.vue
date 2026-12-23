@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, useTemplateRef } from 'vue'
+import { motionAt, type BaseKitMotion } from '../utils/motion'
 
 /**
  * A scroll area that gives way at its ends and springs back.
@@ -11,7 +12,7 @@ import { onBeforeUnmount, onMounted, ref, useTemplateRef } from 'vue'
  *
  * Safari does this by itself, on the phone and on the Mac, and there the
  * component keeps out of it. It fills in for the other browsers, with touch,
- * trackpad and wheel. Under reduced motion it is an ordinary scroll area.
+ * trackpad and wheel. At the levels `none` and `light` it is an ordinary scroll area.
  *
  * Together with `BaseKitPullToRefresh` both would answer the pull at the top.
  * Give it `edges="end"` there.
@@ -20,6 +21,8 @@ import { onBeforeUnmount, onMounted, ref, useTemplateRef } from 'vue'
  * behind it does not scroll along once an end is reached.
  */
 const props = withDefaults(defineProps<{
+  /** How much moves, see `utils/motion.ts`. Inherited by default. */
+  motion?: BaseKitMotion
   edges?: 'both' | 'start' | 'end'
 }>(), {
   edges: 'both',
@@ -39,9 +42,10 @@ let settle: ReturnType<typeof setTimeout> | undefined
 /** The further, the harder. Approaches the height of the area, never reaches it. */
 function give(distance: number): number {
   const height = root.value?.clientHeight || 1
-  return Math.sign(distance) * (1 - 1 / (Math.abs(distance) * 0.55 / height + 1)) * height
+  return Math.sign(distance) * (1 - 1 / (Math.abs(distance) * 0.55 * travel / height + 1)) * height
 }
 
+let travel = 1
 /** Is there nothing left in this direction? `down`: the content moves down. */
 function atEnd(down: boolean): boolean {
   const el = root.value!
@@ -58,10 +62,12 @@ function release(): void {
 
 function onStart(event: TouchEvent): void {
   release()
+  travel = motionAt(root.value).travel
   lastY = event.touches[0]!.clientY
 }
 
 function onMove(event: TouchEvent): void {
+  if (!travel) return
   if (event.touches.length !== 1) return release()
   const y = event.touches[0]!.clientY
   if (anchor === null && y !== lastY && atEnd(y > lastY)) anchor = lastY
@@ -78,6 +84,8 @@ function onMove(event: TouchEvent): void {
 
 function onWheel(event: WheelEvent): void {
   if (event.ctrlKey || !event.deltaY || !atEnd(event.deltaY < 0)) return
+  if (!held.value) travel = motionAt(root.value).travel
+  if (!travel) return
   // Fades on its own as the momentum of a trackpad does
   wheel = wheel * 0.85 - event.deltaY * 0.4
   held.value = true
@@ -89,7 +97,7 @@ function onWheel(event: WheelEvent): void {
 onMounted(() => {
   const el = root.value!
   const native = 'GestureEvent' in window
-  if (native || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  if (native) return
   el.addEventListener('touchstart', onStart, { passive: true })
   el.addEventListener('touchmove', onMove, { passive: false })
   el.addEventListener('touchend', release)
@@ -101,7 +109,7 @@ onBeforeUnmount(() => clearTimeout(settle))
 </script>
 
 <template>
-  <div ref="root" class="basekit-rubber" tabindex="0" data-test="rubber-band">
+  <div ref="root" class="basekit-rubber" tabindex="0" data-test="rubber-band" :data-basekit-motion="motion">
     <div
       class="basekit-rubber__content" :class="{ 'basekit-rubber__content--held': held }"
       :style="{ transform: offset ? `translateY(${offset.toFixed(1)}px)` : undefined }" data-test="rubber-content"
@@ -121,9 +129,9 @@ onBeforeUnmount(() => clearTimeout(settle))
   outline-offset: -2px;
 }
 .basekit-rubber__content {
-  transition: transform 520ms var(--basekit-ease);
+  transition: transform calc(520ms * var(--basekit-pace)) var(--basekit-ease);
 }
 .basekit-rubber__content--held {
-  transition: transform 60ms linear;
+  transition: transform calc(60ms * var(--basekit-pace)) linear;
 }
 </style>

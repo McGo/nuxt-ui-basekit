@@ -66,6 +66,12 @@ Every ticket includes a sample in the playground, tests and an entry in
 ### [E-01.17] flyTo() — "Move in arcs"
 - [x] Resolves on arrival, clears its copy away, instant under reduced motion
 
+### [E-01.19] Motion levels
+- [x] `none`, `light`, `enhanced`, `max` for the app, for an area and per component
+- [x] `enhanced` keeps the previous distances and times
+- [x] `prefers-reduced-motion` caps the level at `light`
+- [x] The gallery has a switch to compare the levels
+
 ## Open
 
 ### [E-01.18] Bring existing components up to the same standard, not decided
@@ -79,9 +85,3 @@ Changes what existing projects see, therefore separate.
 - [ ] `BaseKitCheckButton`: pop without overshoot
 - [ ] `BaseKitChoiceCard`: button turns into the badge
 - [ ] `BaseKitCollapse`, `BaseKitStrike`: curve from the token
-
-### [E-01.19] Motion levels, not decided
-See "Motion Levels" in the concept.
-- [ ] `none`, `light`, `enhanced`, `max` for the app and per component
-- [ ] `enhanced` looks exactly like today
-- [ ] The gallery has a switch to compare the levels

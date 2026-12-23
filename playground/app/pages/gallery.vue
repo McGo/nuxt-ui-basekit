@@ -7,6 +7,7 @@
  * component added there shows up here by itself. `NEW` is kept by hand and
  * emptied with a release.
  */
+import type { BaseKitMotion } from 'nuxt-ui-basekit/app/utils/motion'
 import Samples from './index.vue'
 
 const NEW = [
@@ -20,6 +21,9 @@ const names = ref<string[]>([])
 const search = ref('')
 const onlyNew = ref(false)
 const current = ref('')
+const LEVELS: BaseKitMotion[] = ['none', 'light', 'enhanced', 'max']
+const motion = ref<BaseKitMotion>('enhanced')
+useHead({ htmlAttrs: { 'data-basekit-motion': motion } })
 const stage = useTemplateRef<HTMLElement>('stage')
 
 const isNew = (name: string) => NEW.includes(name)
@@ -64,6 +68,16 @@ watch([search, onlyNew], () => {
       </div>
       <UInput v-model="search" icon="i-lucide-search" placeholder="Search" class="w-full" />
       <USwitch v-model="onlyNew" label="New only" />
+      <div>
+        <p id="gallery-motion" class="mb-1 text-xs font-medium text-muted">Motion</p>
+        <div role="group" aria-labelledby="gallery-motion" class="grid grid-cols-4 gap-1 rounded-md bg-elevated p-1" data-test="motion-level">
+          <button
+            v-for="level in LEVELS" :key="level" type="button" class="rounded px-1 py-1 text-xs capitalize"
+            :class="motion === level ? 'bg-default font-medium text-highlighted shadow-sm' : 'text-muted'"
+            :aria-pressed="motion === level" @click="motion = level"
+          >{{ level }}</button>
+        </div>
+      </div>
       <nav class="hidden space-y-4 text-sm lg:block">
         <div v-for="group in [{ label: 'New', items: fresh }, { label: 'Existing', items: rest }]" v-show="group.items.length" :key="group.label">
           <p class="mb-1 px-2 text-xs font-medium text-muted">{{ group.label }}</p>

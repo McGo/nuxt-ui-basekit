@@ -133,7 +133,7 @@ const tip = computed(() => (active.value === null ? null : filled.value[active.v
         tabindex="0"
         role="button"
         :aria-label="readout(seg)"
-        class="outline-none transition-opacity"
+        class="outline-none transition-opacity duration-[calc(150ms*var(--basekit-fade))]"
         @pointerenter="active = i"
         @pointerleave="active = null"
         @focus="active = i"

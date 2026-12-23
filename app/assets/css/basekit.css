@@ -128,24 +128,62 @@
   --basekit-shadow-lifted: 0 1px 2px rgb(0 0 0 / 35%), 0 16px 32px -12px rgb(0 0 0 / 65%);
 }
 
+/* Motion levels, explained in `utils/motion.ts`. The components multiply their
+ * distances with `travel`, the time of a movement with `pace` and that of a fade
+ * with `fade`. An application sets a level, not these factors. */
+:root,
+[data-basekit-motion='enhanced'] {
+  --basekit-level: enhanced;
+  --basekit-travel: 1;
+  --basekit-pace: 1;
+  --basekit-fade: 1;
+  /* For whatever changes its place or size. At `max` it swings past its end. */
+  --basekit-ease-move: var(--basekit-ease);
+}
+[data-basekit-motion='none'] {
+  --basekit-level: none;
+  --basekit-travel: 0;
+  --basekit-pace: 0;
+  --basekit-fade: 0;
+}
+[data-basekit-motion='light'] {
+  --basekit-level: light;
+  --basekit-travel: 0;
+  --basekit-pace: 0;
+  --basekit-fade: 1;
+  --basekit-ease-move: var(--basekit-ease);
+}
+[data-basekit-motion='max'] {
+  --basekit-level: max;
+  --basekit-travel: 1.75;
+  --basekit-pace: 1.4;
+  --basekit-fade: 1.4;
+  --basekit-ease-move: cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+/* Whoever asks for less motion gets `light` at most. */
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-basekit-motion='none']),
+  [data-basekit-motion='enhanced'],
+  [data-basekit-motion='max'] {
+    --basekit-level: light;
+    --basekit-travel: 0;
+    --basekit-pace: 0;
+    --basekit-fade: 1;
+    --basekit-ease-move: var(--basekit-ease);
+  }
+}
+
 /* Page change, for `app.pageTransition: { name: 'basekit-page', mode: 'out-in' }`.
  * Leaving is only a quick fade: nobody watches the page they just left. */
 .basekit-page-enter-active {
-  transition: opacity 220ms var(--basekit-ease);
+  transition: opacity calc(220ms * var(--basekit-fade)) var(--basekit-ease);
 }
 .basekit-page-leave-active {
-  transition: opacity 90ms linear;
+  transition: opacity calc(90ms * var(--basekit-fade)) linear;
 }
 .basekit-page-enter-from,
 .basekit-page-leave-to {
   opacity: 0;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .basekit-page-enter-active,
-  .basekit-page-leave-active {
-    transition: none;
-  }
 }
 
 /* Ink wipe (`BaseKitThemeToggle`, `inkWipe()`). The new page is uncovered by a

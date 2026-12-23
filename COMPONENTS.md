@@ -472,6 +472,41 @@ Everything here shares `--basekit-ease`, `--basekit-motion` and
 | Something is finished | `BaseKitDoneMark`, `BaseKitStrike`, `BaseKitCheckButton` |
 | Something folds away | `BaseKitCollapse`, `BaseKitFoldCard` |
 
+### Motion levels
+
+How much moves has the same four steps everywhere:
+
+| Level | What happens |
+|-------|--------------|
+| `none` | States change at once |
+| `light` | Fades and colours, nothing travels |
+| `enhanced` | The default |
+| `max` | Longer ways, more time, movements swing a little past their end |
+
+Set it once for the application, for a part of a page, or on a component with
+`motion`. The nearest one counts:
+
+```ts
+// nuxt.config.ts
+app: { head: { htmlAttrs: { 'data-basekit-motion': 'light' } } }
+```
+
+```vue
+<section data-basekit-motion="none">…</section>
+<BaseKitCard motion="max" title="…" />
+```
+
+Every component in this chapter takes `motion`, and so do the other ones that
+move: the cards, `BaseKitReveal`, `BaseKitDigest`, `BaseKitNextStep`,
+`BaseKitPending`, `BaseKitSortable`, `BaseKitSwipeRow`, `BaseKitCheckButton`,
+`BaseKitStrike`, `BaseKitCollapse` and `BaseKitPullToRefresh`. Where only
+colours change on hover there is no prop, the level around them applies.
+`inkWipe()` and `flyTo()` use the level of the element they start from.
+
+`prefers-reduced-motion` caps the level at `light`. What informs stays at every
+level, such as the fill of `BaseKitHoldButton` or a spinner. Menus, dialogs and
+toasts of Nuxt UI have their own animations and do not follow the level.
+
 ### BaseKitFlow
 
 A list whose rows move instead of jumping. Every child needs a `:key` that

@@ -1,4 +1,5 @@
 import { nextTick } from 'vue'
+import { motionAt } from './motion'
 
 /**
  * Lets a change of the whole page spread out from one spot, like ink.
@@ -7,13 +8,15 @@ import { nextTick } from 'vue'
  *
  * The browser takes a picture of the page before and after (`View Transitions`),
  * and the new one is uncovered through a growing outline. Where the browser does
- * not know that, or the user wants less motion, the change simply happens.
+ * not know that, the change simply happens. The motion level of `from` applies:
+ * at `light` the new page fades in, at `none` it is there.
  */
 
 /** Points of the outline. Fewer show corners, more only cost. */
 const POINTS = 240
 const STEPS = 8
 const DURATION = 750
+const FADE = 250
 
 /**
  * The outlines the ink passes through, as `clip-path` values with the same
@@ -46,10 +49,9 @@ export function inkOutlines(x: number, y: number, width: number, height: number,
 let running = 0
 
 export async function inkWipe(change: () => void | Promise<void>, from?: Element | null): Promise<void> {
-  const still = typeof document === 'undefined'
-    || typeof document.startViewTransition !== 'function'
-    || window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  if (still) return void await change()
+  if (typeof document === 'undefined' || typeof document.startViewTransition !== 'function') return void await change()
+  const { travel, pace, fade } = motionAt(from)
+  if (!fade) return void await change()
 
   const box = from?.getBoundingClientRect()
   const x = box ? box.left + box.width / 2 : window.innerWidth / 2
@@ -69,8 +71,8 @@ export async function inkWipe(change: () => void | Promise<void>, from?: Element
     // Rejects when another wipe takes over; the change has happened regardless
     transition.ready.then(() => {
       root.animate(
-        { clipPath: inkOutlines(x, y, window.innerWidth, window.innerHeight) },
-        { duration: DURATION, easing: 'cubic-bezier(0.45, 0, 0.6, 1)', pseudoElement: '::view-transition-new(root)', fill: 'both' },
+        travel ? { clipPath: inkOutlines(x, y, window.innerWidth, window.innerHeight) } : { opacity: [0, 1] },
+        { duration: travel ? DURATION * pace : FADE * fade, easing: 'cubic-bezier(0.45, 0, 0.6, 1)', pseudoElement: '::view-transition-new(root)', fill: 'both' },
       )
     }).catch(() => {})
     await transition.finished

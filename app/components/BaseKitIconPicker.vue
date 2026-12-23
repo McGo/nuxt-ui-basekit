@@ -76,7 +76,7 @@ function clear(): void {
   <UPopover v-model:open="open">
     <button
       type="button"
-      class="flex w-full items-center gap-2 rounded-md border border-default px-3 py-2 text-left transition-colors hover:bg-elevated"
+      class="flex w-full items-center gap-2 rounded-md border border-default px-3 py-2 text-left transition-colors duration-[calc(150ms*var(--basekit-fade))] hover:bg-elevated"
     >
       <span class="flex size-6 shrink-0 items-center justify-center">
         <UIcon v-if="props.modelValue" :name="props.modelValue" class="size-5" />

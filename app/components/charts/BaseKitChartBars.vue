@@ -68,7 +68,7 @@ const color = baseKitChartColor(0)
              the track only hints and carries no second colour. -->
         <span class="h-2.5 w-full rounded-full bg-elevated">
           <span
-            class="block h-2.5 rounded-full transition-opacity"
+            class="block h-2.5 rounded-full transition-opacity duration-[calc(150ms*var(--basekit-fade))]"
             :style="{
               width: `${Math.max(row.value > 0 ? 2 : 0, (row.value / max) * 100)}%`,
               backgroundColor: color,

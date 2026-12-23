@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import type { BaseKitMotion } from '../utils/motion'
+
 /**
  * An icon that turns into another one instead of being exchanged for it.
  *
@@ -18,13 +20,15 @@
  * around it. For whole blocks of content there is `BaseKitSwap`.
  */
 defineProps<{
+  /** How much moves, see `utils/motion.ts`. Inherited by default. */
+  motion?: BaseKitMotion
   /** Icon name as `UIcon` takes it. */
   name: string
 }>()
 </script>
 
 <template>
-  <span class="basekit-icon-swap" aria-hidden="true" data-test="icon-swap">
+  <span class="basekit-icon-swap" aria-hidden="true" data-test="icon-swap" :data-basekit-motion="motion">
     <Transition name="basekit-icon-swap">
       <span :key="name" class="basekit-icon-swap__item">
         <UIcon :name="name" class="size-full" />
@@ -52,21 +56,14 @@ defineProps<{
 .basekit-icon-swap-enter-active,
 .basekit-icon-swap-leave-active {
   transition:
-    opacity 220ms var(--basekit-ease),
-    transform 220ms var(--basekit-ease),
-    filter 220ms var(--basekit-ease);
+    opacity calc(220ms * var(--basekit-fade)) var(--basekit-ease),
+    transform calc(220ms * var(--basekit-pace)) var(--basekit-ease-move),
+    filter calc(220ms * var(--basekit-pace)) var(--basekit-ease);
 }
 .basekit-icon-swap-enter-from,
 .basekit-icon-swap-leave-to {
   opacity: 0;
-  transform: scale(0.5);
-  filter: blur(4px);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .basekit-icon-swap-enter-active,
-  .basekit-icon-swap-leave-active {
-    transition: none;
-  }
+  transform: scale(max(0.1, 1 - 0.5 * var(--basekit-travel)));
+  filter: blur(calc(4px * min(var(--basekit-travel), 1)));
 }
 </style>

@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, useTemplateRef, watch } from 'vue'
 import { useChartFormat } from '../composables/useChartPalette'
+import { motionAt, type BaseKitMotion } from '../utils/motion'
 
 /**
  * A number that runs to its new value instead of being replaced.
@@ -19,6 +20,8 @@ import { useChartFormat } from '../composables/useChartPalette'
  * Screen readers get the final value only, not the forty in between.
  */
 const props = withDefaults(defineProps<{
+  /** How much moves, see `utils/motion.ts`. Inherited by default. */
+  motion?: BaseKitMotion
   value: number
   /** Replaces the formatting, e.g. for a currency. */
   format?: (value: number) => string
@@ -30,6 +33,7 @@ const props = withDefaults(defineProps<{
 
 const DURATION = 420
 const { number } = useChartFormat()
+const root = useTemplateRef<HTMLElement>('root')
 const shown = ref(props.value)
 let frame = 0
 
@@ -45,7 +49,8 @@ const rolled = ref(false)
 watch(() => props.value, (to) => {
   cancelAnimationFrame(frame)
   rolled.value = true
-  if (props.variant === 'roll' || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+  const duration = props.variant === 'roll' ? 0 : DURATION * motionAt(root.value).pace
+  if (!duration) {
     shown.value = to
     return
   }
@@ -54,7 +59,7 @@ watch(() => props.value, (to) => {
   const whole = Number.isInteger(from) && Number.isInteger(to)
   const start = performance.now()
   const step = (now: number) => {
-    const t = Math.min((now - start) / DURATION, 1)
+    const t = Math.min((now - start) / duration, 1)
     const value = from + (to - from) * (1 - (1 - t) ** 3)
     shown.value = t === 1 ? to : whole ? Math.round(value) : value
     if (t < 1) frame = requestAnimationFrame(step)
@@ -65,7 +70,7 @@ onBeforeUnmount(() => cancelAnimationFrame(frame))
 </script>
 
 <template>
-  <span data-test="number"><span
+  <span ref="root" data-test="number" :data-basekit-motion="motion"><span
     v-if="variant === 'roll'" class="basekit-number tabular-nums" :class="{ 'basekit-number--rolled': rolled }" aria-hidden="true"
   ><span v-for="p in places" :key="`${p.key}-${p.digit === null}`" class="basekit-number__place"><span :class="{ invisible: p.digit !== null }">{{ p.char }}</span><span v-if="p.digit !== null" class="basekit-number__window"><span class="basekit-number__strip" :style="{ '--basekit-digit': p.digit }"><span v-for="n in 10" :key="n">{{ n - 1 }}</span></span></span></span></span><span v-else class="tabular-nums" aria-hidden="true">{{ text }}</span><span class="sr-only">{{ final }}</span></span>
 </template>
@@ -88,7 +93,7 @@ onBeforeUnmount(() => cancelAnimationFrame(frame))
 .basekit-number__strip {
   display: block;
   transform: translateY(calc(var(--basekit-digit) * -10%));
-  transition: transform 700ms var(--basekit-ease);
+  transition: transform calc(700ms * var(--basekit-pace)) var(--basekit-ease);
 }
 .basekit-number__strip > span {
   display: block;
@@ -96,12 +101,6 @@ onBeforeUnmount(() => cancelAnimationFrame(frame))
 @starting-style {
   .basekit-number--rolled .basekit-number__strip {
     transform: translateY(0);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .basekit-number__strip {
-    transition: none;
   }
 }
 </style>

@@ -148,7 +148,7 @@ function onDoubleClick(): void {
     @dblclick="onDoubleClick"
   >
     <span
-      class="pointer-events-none absolute top-1/2 left-1/2 h-8 w-0.5 -translate-x-1/2 -translate-y-1/2 rounded-full transition-opacity"
+      class="pointer-events-none absolute top-1/2 left-1/2 h-8 w-0.5 -translate-x-1/2 -translate-y-1/2 rounded-full transition-opacity duration-[calc(150ms*var(--basekit-fade))]"
       :class="zieht ? 'bg-primary opacity-100' : 'bg-accented opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100'"
     />
   </div>

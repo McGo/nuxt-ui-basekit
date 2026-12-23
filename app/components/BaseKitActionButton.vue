@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref } from 'vue'
 import { useBaseKitLabels } from '../composables/useBaseKit'
+import type { BaseKitMotion } from '../utils/motion'
 
 /**
  * A button that says itself that it worked.
@@ -32,6 +33,8 @@ import { useBaseKitLabels } from '../composables/useBaseKit'
 defineOptions({ inheritAttrs: false })
 
 const props = withDefaults(defineProps<{
+  /** How much moves, see `utils/motion.ts`. Inherited by default. */
+  motion?: BaseKitMotion
   action: () => unknown
   /** Defaults to `labels.save`. */
   label?: string
@@ -92,7 +95,7 @@ onBeforeUnmount(() => {
     class="basekit-action"
     :class="`basekit-action--${status}`"
     :aria-busy="status === 'pending'"
-    data-test="action-button"
+    data-test="action-button" :data-basekit-motion="motion"
     :data-status="status"
     @click="run"
   >
@@ -133,12 +136,12 @@ onBeforeUnmount(() => {
   gap: 0.375em;
   white-space: nowrap;
   opacity: 0;
-  transform: scale(0.85);
-  filter: blur(4px);
+  transform: scale(calc(1 - 0.15 * var(--basekit-travel)));
+  filter: blur(calc(4px * min(var(--basekit-travel), 1)));
   transition:
-    opacity 220ms var(--basekit-ease),
-    transform 220ms var(--basekit-ease),
-    filter 220ms var(--basekit-ease);
+    opacity calc(220ms * var(--basekit-fade)) var(--basekit-ease),
+    transform calc(220ms * var(--basekit-pace)) var(--basekit-ease-move),
+    filter calc(220ms * var(--basekit-pace)) var(--basekit-ease);
 }
 .basekit-action--idle .basekit-action__face--idle,
 .basekit-action--pending .basekit-action__face--pending,
@@ -163,7 +166,7 @@ onBeforeUnmount(() => {
 }
 .basekit-action--done .basekit-action__tick path {
   stroke-dasharray: 1;
-  animation: basekit-action-tick 320ms var(--basekit-ease) 120ms backwards;
+  animation: basekit-action-tick calc(320ms * var(--basekit-pace)) var(--basekit-ease) calc(120ms * var(--basekit-pace)) backwards;
 }
 @keyframes basekit-action-tick {
   from { stroke-dashoffset: 1; }
@@ -171,11 +174,11 @@ onBeforeUnmount(() => {
 }
 
 .basekit-action--done {
-  animation: basekit-action-give 360ms var(--basekit-ease);
+  animation: basekit-action-give calc(360ms * var(--basekit-pace)) var(--basekit-ease);
 }
 @keyframes basekit-action-give {
-  0% { transform: scale(0.97); }
-  45% { transform: scale(1.035); }
+  0% { transform: scale(calc(1 - 0.03 * var(--basekit-travel))); }
+  45% { transform: scale(calc(1 + 0.035 * var(--basekit-travel))); }
   100% { transform: scale(1); }
 }
 
@@ -186,21 +189,10 @@ onBeforeUnmount(() => {
   inset: 0;
   border-radius: inherit;
   pointer-events: none;
-  animation: basekit-action-ring 650ms ease-out;
+  animation: basekit-action-ring calc(650ms * var(--basekit-pace)) ease-out;
 }
 @keyframes basekit-action-ring {
   from { box-shadow: 0 0 0 0 var(--basekit-check); opacity: 0.5; }
-  to { box-shadow: 0 0 0 10px var(--basekit-check); opacity: 0; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .basekit-action--done,
-  .basekit-action--done .basekit-action__tick path,
-  .basekit-action__ring {
-    animation: none;
-  }
-  .basekit-action__face {
-    transition-duration: 0s;
-  }
+  to { box-shadow: 0 0 0 calc(10px * var(--basekit-travel)) var(--basekit-check); opacity: 0; }
 }
 </style>

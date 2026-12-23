@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onBeforeUnmount, ref } from 'vue'
+import type { BaseKitMotion } from '../utils/motion'
 
 /**
  * Exchanges one piece of content for another in the same place.
@@ -20,7 +21,7 @@ import { onBeforeUnmount, ref } from 'vue'
  * it runs it is watched, because content that loads something first is empty at
  * the moment it appears.
  */
-defineProps<{ id: string | number }>()
+defineProps<{ motion?: BaseKitMotion, id: string | number }>()
 
 const box = ref<HTMLElement | null>(null)
 const changing = ref(false)
@@ -52,7 +53,7 @@ onBeforeUnmount(() => observer?.disconnect())
 </script>
 
 <template>
-  <div ref="box" class="basekit-swap" :class="{ 'basekit-swap--changing': changing }" data-test="swap">
+  <div ref="box" class="basekit-swap" :class="{ 'basekit-swap--changing': changing }" data-test="swap" :data-basekit-motion="motion">
     <Transition name="basekit-swap" mode="out-in" @before-leave="hold" @enter="follow" @after-enter="release" @enter-cancelled="release">
       <div :key="id" class="basekit-swap__item"><slot /></div>
     </Transition>
@@ -61,7 +62,7 @@ onBeforeUnmount(() => observer?.disconnect())
 
 <style scoped>
 .basekit-swap {
-  transition: height 320ms var(--basekit-ease);
+  transition: height calc(320ms * var(--basekit-pace)) var(--basekit-ease);
 }
 /* Cut off below while the height is still on its way, or the new content lies
    over what follows. Not sideways and not afterwards: focus rings and shadows
@@ -74,24 +75,16 @@ onBeforeUnmount(() => observer?.disconnect())
   display: flow-root;
 }
 .basekit-swap-enter-active {
-  transition: opacity 320ms var(--basekit-ease), transform 320ms var(--basekit-ease);
+  transition: opacity calc(320ms * var(--basekit-fade)) var(--basekit-ease), transform calc(320ms * var(--basekit-pace)) var(--basekit-ease-move);
 }
 .basekit-swap-leave-active {
-  transition: opacity 110ms linear;
+  transition: opacity calc(110ms * var(--basekit-fade)) linear;
 }
 .basekit-swap-enter-from {
   opacity: 0;
-  transform: translateY(calc(var(--basekit-rise) / 2));
+  transform: translateY(calc(var(--basekit-rise) / 2 * var(--basekit-travel)));
 }
 .basekit-swap-leave-to {
   opacity: 0;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .basekit-swap,
-  .basekit-swap-enter-active,
-  .basekit-swap-leave-active {
-    transition: none;
-  }
 }
 </style>

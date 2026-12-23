@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import type { BaseKitMotion } from '../utils/motion'
+
 /**
  * A list whose rows arrive, leave and change places instead of jumping.
  *
@@ -19,6 +21,8 @@
  * rows below close the gap.
  */
 withDefaults(defineProps<{
+  /** How much moves, see `utils/motion.ts`. Inherited by default. */
+  motion?: BaseKitMotion
   /** Rendered element. */
   tag?: string
 }>(), {
@@ -69,7 +73,7 @@ function pin(node: Element) {
 </script>
 
 <template>
-  <TransitionGroup :tag="tag" name="basekit-flow" class="basekit-flow" data-test="flow" @before-leave="pin">
+  <TransitionGroup :tag="tag" name="basekit-flow" class="basekit-flow" data-test="flow" :data-basekit-motion="motion" @before-leave="pin">
     <slot />
   </TransitionGroup>
 </template>
@@ -79,27 +83,21 @@ function pin(node: Element) {
 .basekit-flow {
   position: relative;
 }
-.basekit-flow-enter-active,
 .basekit-flow-move {
-  transition: opacity var(--basekit-motion) var(--basekit-ease), transform var(--basekit-motion) var(--basekit-ease);
+  transition: transform calc(var(--basekit-motion) * var(--basekit-pace)) var(--basekit-ease-move);
+}
+.basekit-flow-enter-active {
+  transition: opacity calc(var(--basekit-motion) * var(--basekit-fade)) var(--basekit-ease), transform calc(var(--basekit-motion) * var(--basekit-pace)) var(--basekit-ease-move);
 }
 .basekit-flow-leave-active {
   pointer-events: none;
-  transition: opacity 160ms linear;
+  transition: opacity calc(160ms * var(--basekit-fade)) linear;
 }
 .basekit-flow-enter-from {
   opacity: 0;
-  transform: translateY(var(--basekit-rise));
+  transform: translateY(calc(var(--basekit-rise) * var(--basekit-travel)));
 }
 .basekit-flow-leave-to {
   opacity: 0;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .basekit-flow-enter-active,
-  .basekit-flow-leave-active,
-  .basekit-flow-move {
-    transition: none;
-  }
 }
 </style>

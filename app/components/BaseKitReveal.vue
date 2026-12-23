@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import type { BaseKitMotion } from '../utils/motion'
 
 /**
  * Lets a block of the page arrive instead of popping in.
@@ -29,6 +30,8 @@ import { computed } from 'vue'
  * Use it for the three to six large parts of a page, not for each row in them.
  */
 const props = withDefaults(defineProps<{
+  /** How much moves, see `utils/motion.ts`. Inherited by default. */
+  motion?: BaseKitMotion
   /** Place in the order of appearance, starting at 0. */
   index?: number
   /** Rendered element. */
@@ -45,43 +48,38 @@ const step = computed(() => Math.min(Math.max(props.index, 0), LAST))
 </script>
 
 <template>
-  <component :is="as" class="basekit-reveal" :class="variant !== 'rise' && `basekit-reveal--${variant}`" :style="{ animationDelay: `calc(var(--basekit-stagger) * ${step})` }" data-test="reveal">
+  <component :is="as" class="basekit-reveal" :class="variant !== 'rise' && `basekit-reveal--${variant}`" :style="{ animationDelay: `calc(var(--basekit-stagger) * ${step} * var(--basekit-pace))` }" data-test="reveal" :data-basekit-motion="motion">
     <slot />
   </component>
 </template>
 
 <style scoped>
 .basekit-reveal {
-  animation: basekit-reveal var(--basekit-motion) var(--basekit-ease) backwards;
+  animation: basekit-reveal calc(var(--basekit-motion) * var(--basekit-fade)) var(--basekit-ease-move) backwards;
 }
 
 @keyframes basekit-reveal {
   from {
     opacity: 0;
-    transform: translateY(var(--basekit-rise));
+    transform: translateY(calc(var(--basekit-rise) * var(--basekit-travel)));
   }
 }
 
 .basekit-reveal--mask {
   animation-name: basekit-reveal-mask;
-  animation-duration: calc(var(--basekit-motion) * 1.7);
+  animation-duration: calc(var(--basekit-motion) * 1.7 * var(--basekit-fade));
+  animation-timing-function: var(--basekit-ease);
 }
+/* Where nothing travels it fades instead of being uncovered. */
 @keyframes basekit-reveal-mask {
-  from { clip-path: inset(100% 0 0 0 round calc(var(--ui-radius) * 2)); }
+  from { opacity: min(var(--basekit-travel), 1); clip-path: inset(calc(100% * min(var(--basekit-travel), 1)) 0 0 0 round calc(var(--ui-radius) * 2)); }
   to { clip-path: inset(0 round calc(var(--ui-radius) * 2)); }
 }
 
 .basekit-reveal--settle :deep(> * > *) {
-  animation: basekit-reveal calc(var(--basekit-motion) * 1.3) var(--basekit-ease) calc(var(--basekit-stagger) * 4) backwards;
+  animation: basekit-reveal calc(var(--basekit-motion) * 1.3 * var(--basekit-fade)) var(--basekit-ease-move) calc(var(--basekit-stagger) * 4 * var(--basekit-pace)) backwards;
 }
-.basekit-reveal--settle :deep(> * > :nth-child(1)) { animation-delay: calc(var(--basekit-stagger) * 1.5); }
-.basekit-reveal--settle :deep(> * > :nth-child(2)) { animation-delay: calc(var(--basekit-stagger) * 2.5); }
-.basekit-reveal--settle :deep(> * > :nth-child(3)) { animation-delay: calc(var(--basekit-stagger) * 3.5); }
-
-@media (prefers-reduced-motion: reduce) {
-  .basekit-reveal,
-  .basekit-reveal--settle :deep(> * > *) {
-    animation: none;
-  }
-}
+.basekit-reveal--settle :deep(> * > :nth-child(1)) { animation-delay: calc(var(--basekit-stagger) * 1.5 * var(--basekit-pace)); }
+.basekit-reveal--settle :deep(> * > :nth-child(2)) { animation-delay: calc(var(--basekit-stagger) * 2.5 * var(--basekit-pace)); }
+.basekit-reveal--settle :deep(> * > :nth-child(3)) { animation-delay: calc(var(--basekit-stagger) * 3.5 * var(--basekit-pace)); }
 </style>

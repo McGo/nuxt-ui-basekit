@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { NuxtLink } from '#components'
 import BaseKitDoneMark from './BaseKitDoneMark.vue'
+import type { BaseKitMotion } from '../utils/motion'
 
 /**
  * What a record needs right now — and the buttons that move it on.
@@ -45,6 +46,8 @@ export interface BaseKitStepPoint {
 }
 
 withDefaults(defineProps<{
+  /** How much moves, see `utils/motion.ts`. Inherited by default. */
+  motion?: BaseKitMotion
   /** The step the record is in. */
   title: string
   /** One sentence: whose turn it is, or what happens next. */
@@ -65,7 +68,7 @@ const COLOURS = { todo: 'text-primary', warn: 'text-warning', info: 'text-dimmed
 </script>
 
 <template>
-  <section class="basekit-step" data-test="next-step">
+  <section class="basekit-step" data-test="next-step" :data-basekit-motion="motion">
     <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
       <BaseKitDoneMark :done="done" class="-me-3" />
       <div class="min-w-0 flex-1 basis-56">
@@ -109,10 +112,12 @@ const COLOURS = { todo: 'text-primary', warn: 'text-warning', info: 'text-dimmed
 }
 
 /* A settled point fades and the ones below close the gap. */
-.basekit-step-point-move,
+.basekit-step-point-move {
+  transition: transform calc(320ms * var(--basekit-pace)) var(--basekit-ease-move);
+}
 .basekit-step-point-enter-active,
 .basekit-step-point-leave-active {
-  transition: opacity 260ms var(--basekit-ease), transform 320ms var(--basekit-ease);
+  transition: opacity calc(260ms * var(--basekit-fade)) var(--basekit-ease), transform calc(320ms * var(--basekit-pace)) var(--basekit-ease-move);
 }
 .basekit-step-point-enter-from,
 .basekit-step-point-leave-to {
@@ -121,13 +126,5 @@ const COLOURS = { todo: 'text-primary', warn: 'text-warning', info: 'text-dimmed
 .basekit-step-point-leave-active {
   position: absolute;
   inset-inline: 0;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .basekit-step-point-move,
-  .basekit-step-point-enter-active,
-  .basekit-step-point-leave-active {
-    transition: none;
-  }
 }
 </style>

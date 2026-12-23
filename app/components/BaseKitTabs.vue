@@ -138,7 +138,7 @@ function onKey(e: KeyboardEvent): void {
         role="tab"
         :aria-selected="item.key === active"
         :tabindex="item.key === active ? 0 : -1"
-        class="-mb-px inline-flex items-center gap-1.5 border-b-2 px-3 py-2 text-sm font-medium transition-colors"
+        class="-mb-px inline-flex items-center gap-1.5 border-b-2 px-3 py-2 text-sm font-medium transition-colors duration-[calc(150ms*var(--basekit-fade))]"
         :class="item.key === active
           ? 'border-primary-500 text-primary-700 dark:text-primary-300'
           : 'border-transparent text-neutral-500 hover:text-neutral-800 dark:hover:text-neutral-200'"

@@ -55,7 +55,7 @@ const toggleIcon = computed(() =>
           <UIcon
             v-if="props.href"
             name="i-lucide-arrow-right"
-            class="size-3.5 opacity-0 transition-opacity group-hover:opacity-100"
+            class="size-3.5 opacity-0 transition-opacity duration-[calc(150ms*var(--basekit-fade))] group-hover:opacity-100"
           />
         </component>
         <p v-if="props.subtitle" class="mt-0.5 text-xs text-muted">
@@ -75,7 +75,7 @@ const toggleIcon = computed(() =>
       />
     </div>
 
-    <div :class="props.stale ? 'opacity-60 transition-opacity' : 'transition-opacity'">
+    <div :class="props.stale ? 'opacity-60 transition-opacity duration-[calc(150ms*var(--basekit-fade))]' : 'transition-opacity duration-[calc(150ms*var(--basekit-fade))]'">
       <div v-show="!showTable">
         <slot />
       </div>

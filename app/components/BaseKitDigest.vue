@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useBaseKitLabels } from '../composables/useBaseKit'
+import type { BaseKitMotion } from '../utils/motion'
 
 /**
  * Where a record stands, in a few sentences — above everything else on it.
@@ -28,6 +29,8 @@ import { useBaseKitLabels } from '../composables/useBaseKit'
  * that needs headings is a report.
  */
 const props = withDefaults(defineProps<{
+  /** How much moves, see `utils/motion.ts`. Inherited by default. */
+  motion?: BaseKitMotion
   text?: string | null
   /** Small heading above the text. */
   label?: string
@@ -52,7 +55,7 @@ const note = computed(() => props.pending ? (props.pendingLabel || labels.value.
 </script>
 
 <template>
-  <section class="basekit-digest" :class="{ 'basekit-digest--pending': pending }" :aria-busy="pending" data-test="digest">
+  <section class="basekit-digest" :class="{ 'basekit-digest--pending': pending }" :aria-busy="pending" data-test="digest" :data-basekit-motion="motion">
     <header class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
       <span class="inline-flex items-center gap-1.5 font-medium text-highlighted">
         <UIcon v-if="icon" :name="icon" class="basekit-digest__icon size-3.5" />
@@ -108,7 +111,7 @@ const note = computed(() => props.pending ? (props.pendingLabel || labels.value.
     var(--basekit-accent) 50%,
     color-mix(in oklab, var(--basekit-accent) 25%, transparent) 100%
   ) 0 0 / 100% 200%;
-  animation: basekit-digest-run 1.8s linear infinite;
+  animation: basekit-digest-run calc(1.8s * min(var(--basekit-pace), 1)) linear infinite;
 }
 
 @keyframes basekit-digest-run {
@@ -117,26 +120,16 @@ const note = computed(() => props.pending ? (props.pendingLabel || labels.value.
 }
 
 .basekit-digest-text-enter-active {
-  transition: opacity var(--basekit-motion) var(--basekit-ease), transform var(--basekit-motion) var(--basekit-ease);
+  transition: opacity calc(var(--basekit-motion) * var(--basekit-fade)) var(--basekit-ease), transform calc(var(--basekit-motion) * var(--basekit-pace)) var(--basekit-ease-move);
 }
 .basekit-digest-text-leave-active {
-  transition: opacity 120ms linear;
+  transition: opacity calc(120ms * var(--basekit-fade)) linear;
 }
 .basekit-digest-text-enter-from {
   opacity: 0;
-  transform: translateY(calc(var(--basekit-rise) / 2));
+  transform: translateY(calc(var(--basekit-rise) / 2 * var(--basekit-travel)));
 }
 .basekit-digest-text-leave-to {
   opacity: 0;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .basekit-digest--pending::before {
-    animation: none;
-  }
-  .basekit-digest-text-enter-active,
-  .basekit-digest-text-leave-active {
-    transition: none;
-  }
 }
 </style>

@@ -298,7 +298,7 @@ function readout(index: number): string {
           :stroke-dasharray="segment.projected ? '3 2' : undefined"
           :data-projected="segment.projected || undefined"
           :opacity="active === null || active === column.index ? 1 : 0.45"
-          class="transition-opacity"
+          class="transition-opacity duration-[calc(150ms*var(--basekit-fade))]"
         />
         <!-- No data: a dotted stub on the baseline instead of an empty slot -->
         <line

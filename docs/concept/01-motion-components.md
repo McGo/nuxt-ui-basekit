@@ -1,6 +1,6 @@
 # Motion Components
 
-> Concept document — Status: **implemented** (four rounds), motion levels and changes to existing components proposed
+> Concept document — Status: **implemented** (four rounds, motion levels), changes to existing components proposed
 
 ## Purpose
 
@@ -19,15 +19,15 @@ everyday UI, shorter exits) apply to all components.
 
 - CSS and the Web Animations API, no animation library.
 - Curve, duration and distance come from the tokens in `basekit.css`.
-- Everything decorative is off under `prefers-reduced-motion`. What informs
+- Under `prefers-reduced-motion` nothing travels, fades remain. What informs
   stays, such as the fill of `BaseKitHoldButton`.
 - Nothing plays on the first render.
 - A gesture is never the only way: keyboard and screen reader get their own.
 - An existing component is extended before a new one is added.
 
-## Motion Levels (proposed, not built)
+## Motion Levels
 
-How much moves should be adjustable, for the whole app and per component, with
+How much moves is adjustable, for the whole app and per component, with
 the same steps everywhere:
 
 | Level | Meaning |
@@ -35,7 +35,7 @@ the same steps everywhere:
 | `none` | States change at once |
 | `light` | Fades and colours only, nothing travels |
 | `enhanced` | Today's behaviour, the default |
-| `max` | Longer ways, more stagger, the showy variants |
+| `max` | Longer ways, more time, movements swing past their end |
 
 - Four steps rather than `none / default / max`: `light` is the step an admin
   frontend with much data needs, and a value called `default` turns ambiguous
@@ -47,6 +47,12 @@ the same steps everywhere:
   the bar of `BaseKitProgressButton`.
 - `variant` (`mask`, `roll`, `settle`) says what kind of motion, the level says
   how much. Both stay separate.
+
+The level is the attribute `data-basekit-motion`. `basekit.css` turns it into
+three factors (`--basekit-travel`, `--basekit-pace`, `--basekit-fade`) that the
+components multiply distances and times with, so no component knows the levels.
+Movements run by script read the same factors through `motionAt()`. A test
+fails when a component states a duration without a factor.
 
 ## Sources
 
@@ -73,3 +79,4 @@ the same steps everywhere:
 |------|--------|
 | 2026-12-23 | Initial concept |
 | 2026-12-23 | Remaining candidates built, motion levels proposed |
+| 2026-12-23 | Motion levels built |

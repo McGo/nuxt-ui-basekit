@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import type { BaseKitMotion } from '../utils/motion'
+
 /**
  * Folds its content away to nothing, or back open.
  *
@@ -16,6 +18,8 @@
  * caller once the fold is done.
  */
 withDefaults(defineProps<{
+  /** How much moves, see `utils/motion.ts`. Inherited by default. */
+  motion?: BaseKitMotion
   open?: boolean
 }>(), {
   open: true,
@@ -23,7 +27,7 @@ withDefaults(defineProps<{
 </script>
 
 <template>
-  <div class="basekit-collapse" :class="{ 'basekit-collapse--closed': !open }" :aria-hidden="!open" data-test="collapse">
+  <div class="basekit-collapse" :class="{ 'basekit-collapse--closed': !open }" :aria-hidden="!open" data-test="collapse" :data-basekit-motion="motion">
     <div class="basekit-collapse__inner">
       <slot />
     </div>
@@ -34,7 +38,8 @@ withDefaults(defineProps<{
 .basekit-collapse {
   display: grid;
   grid-template-rows: 1fr;
-  transition: grid-template-rows 320ms ease, opacity 250ms ease;
+  /* Never longer: `useDelayedCheck()` takes the row away after 350 ms. */
+  transition: grid-template-rows calc(320ms * min(var(--basekit-pace), 1)) ease, opacity calc(250ms * var(--basekit-fade)) ease;
 }
 .basekit-collapse--closed {
   grid-template-rows: 0fr;
@@ -43,11 +48,5 @@ withDefaults(defineProps<{
 .basekit-collapse__inner {
   min-height: 0;
   overflow: hidden;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .basekit-collapse {
-    transition: none;
-  }
 }
 </style>

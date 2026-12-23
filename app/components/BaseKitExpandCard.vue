@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { nextTick, ref, useTemplateRef, watch } from 'vue'
+import { computed, nextTick, ref, useTemplateRef, watch } from 'vue'
 import { useBaseKitLabels } from '../composables/useBaseKit'
+import { motionAt, type BaseKitMotion } from '../utils/motion'
 
 /**
  * A card that grows into its own large view and shrinks back to its place.
@@ -26,6 +27,8 @@ import { useBaseKitLabels } from '../composables/useBaseKit'
  * record with an address of its own a link.
  */
 defineProps<{
+  /** How much moves, see `utils/motion.ts`. Inherited by default. */
+  motion?: BaseKitMotion
   /** Name of the card's button and of the dialog. */
   title: string
 }>()
@@ -39,6 +42,7 @@ defineSlots<{
 
 const open = defineModel<boolean>('open', { default: false })
 
+/** At the level `enhanced`, the same in the styles below. */
 const DURATION = 380
 const EASE = 'cubic-bezier(0.22, 1, 0.36, 1)'
 
@@ -51,16 +55,24 @@ const ghost = ref<number | null>(null)
 const away = ref(false)
 let moves: Animation[] = []
 
-const still = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
+/** The dialog hangs at the end of the document and takes the level from the card. */
+const level = ref<BaseKitMotion>()
+const content = computed(() => ({ 'data-basekit-motion': level.value }))
 const dialog = () => panel.value?.closest<HTMLElement>('.basekit-expand')
 
 /** Moves the dialog between the place of the card and its own. */
 async function travel(direction: 'out' | 'back'): Promise<void> {
   const el = dialog()
-  if (!el || !card.value || !panel.value || !el.animate || still()) return
+  if (!el || !card.value || !panel.value || !el.animate) return
+  const { travel: far, pace, fade } = motionAt(card.value)
 
   // Interrupted on the way: measure where it is going, not where it is
   moves.forEach(m => m.cancel())
+  if (!far) {
+    // Nothing travels: the large view only fades
+    if (fade) moves = [el.animate({ opacity: direction === 'out' ? [0, 1] : [1, 0] }, { duration: DURATION * fade / 2, fill: direction === 'out' ? 'none' : 'both' })]
+    return
+  }
   const from = card.value.getBoundingClientRect()
   const to = el.getBoundingClientRect()
   ghost.value = from.width
@@ -71,7 +83,7 @@ async function travel(direction: 'out' | 'back'): Promise<void> {
   })
   // Turned around rather than played backwards: the curve is meant to end softly both ways
   const way = (frames: Keyframe[]) => direction === 'out' ? frames : frames.reverse()
-  const options = { duration: DURATION, easing: EASE, fill: 'both' as const }
+  const options = { duration: DURATION * pace, easing: EASE, fill: 'both' as const }
   // The content keeps its final width, otherwise the text would wrap anew in every frame
   const width = `${to.width}px`
   const own = [
@@ -98,16 +110,18 @@ watch(panel, (el) => { if (el) void travel('out') }, { flush: 'post' })
 let back: ReturnType<typeof setTimeout> | undefined
 watch(open, (now) => {
   clearTimeout(back)
+  const { level: at, travel: far, pace } = motionAt(card.value)
+  level.value = at
   if (now) { away.value = true; return }
-  if (!panel.value || still()) { away.value = false; return }
+  if (!panel.value || !far) { away.value = false; void travel('back'); return }
   void travel('back')
   // Same time as the hold in the styles below, after which the modal is gone
-  back = setTimeout(() => { away.value = false; ghost.value = null }, DURATION)
+  back = setTimeout(() => { away.value = false; ghost.value = null }, DURATION * pace)
 })
 </script>
 
 <template>
-  <div ref="card" class="basekit-expand-card" :class="{ 'basekit-expand-card--away': away }" data-test="expand-card">
+  <div ref="card" class="basekit-expand-card" :class="{ 'basekit-expand-card--away': away }" data-test="expand-card" :data-basekit-motion="motion">
     <slot name="card" />
     <button
       type="button" class="basekit-expand-card__hit" :aria-label="title" aria-haspopup="dialog" :aria-expanded="open"
@@ -118,6 +132,7 @@ watch(open, (now) => {
   <UModal
     v-model:open="open"
     :title="title"
+    :content="content"
     :ui="{ overlay: 'basekit-stage', content: 'basekit-expand' }"
   >
     <template #content>
@@ -143,7 +158,7 @@ watch(open, (now) => {
   border-radius: calc(var(--ui-radius) * 2);
   background: var(--ui-bg);
   box-shadow: 0 0 0 1px var(--ui-border);
-  transition: box-shadow 200ms var(--basekit-ease);
+  transition: box-shadow calc(200ms * var(--basekit-fade)) var(--basekit-ease);
 }
 /* Not `visibility`: the focus has to be able to return here. */
 .basekit-expand-card--away {
@@ -164,9 +179,6 @@ watch(open, (now) => {
     box-shadow: 0 0 0 1px var(--ui-border-accented), var(--basekit-shadow-lifted);
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .basekit-expand-card { transition: none; }
-}
 </style>
 
 <!-- Not scoped: the modal lives at the end of the document. -->
@@ -178,7 +190,7 @@ watch(open, (now) => {
 /* Does nothing but last. The modal removes itself when its closing animation
    ends, and the way back to the card needs that time (DURATION above). */
 .basekit-expand[data-state='closed'] {
-  animation: basekit-expand-hold 380ms linear forwards;
+  animation: basekit-expand-hold calc(380ms * var(--basekit-fade)) linear forwards;
 }
 @keyframes basekit-expand-hold {
   from { outline-color: transparent; }
@@ -201,8 +213,5 @@ watch(open, (now) => {
   top: 0;
   left: 0;
   pointer-events: none;
-}
-@media (prefers-reduced-motion: reduce) {
-  .basekit-expand[data-state='closed'] { animation: none; }
 }
 </style>

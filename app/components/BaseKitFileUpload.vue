@@ -76,7 +76,7 @@ function onDrop(event: DragEvent): void {
   gap: 6px; min-height: 110px; padding: 16px; cursor: pointer; text-align: center;
   border: 1px dashed var(--basekit-border-strong, #d6dbe4); border-radius: 12px;
   color: var(--basekit-text-muted, #667085); background: var(--basekit-surface, #fff);
-  transition: border-color .12s, background .12s;
+  transition: border-color calc(120ms * var(--basekit-fade)), background calc(120ms * var(--basekit-fade));
 }
 .basekit-upload:hover, .basekit-upload--drag { border-color: var(--basekit-accent, #2563eb); background: var(--basekit-surface-muted, #f7f9fc); }
 .basekit-upload--disabled { opacity: .5; cursor: not-allowed; }

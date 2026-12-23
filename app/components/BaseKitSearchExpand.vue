@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { nextTick, useId, useTemplateRef, watch } from 'vue'
 import { useBaseKitLabels } from '../composables/useBaseKit'
+import type { BaseKitMotion } from '../utils/motion'
 
 /**
  * A magnifier that widens into a search field.
@@ -19,6 +20,8 @@ import { useBaseKitLabels } from '../composables/useBaseKit'
  * shortcut set `v-model:open` to true, the field takes the focus.
  */
 defineProps<{
+  /** How much moves, see `utils/motion.ts`. Inherited by default. */
+  motion?: BaseKitMotion
   placeholder?: string
 }>()
 
@@ -61,7 +64,7 @@ function onFocusout(event: FocusEvent): void {
 <template>
   <div
     ref="root" class="basekit-search" :class="{ 'basekit-search--open': open }" role="search"
-    data-test="search-expand" :data-open="open" @focusout="onFocusout" @keydown.esc="onEscape"
+    data-test="search-expand" :data-basekit-motion="motion" :data-open="open" @focusout="onFocusout" @keydown.esc="onEscape"
   >
     <button
       ref="button" type="button" class="basekit-search__button" :aria-label="labels.search" :aria-expanded="open"
@@ -94,13 +97,13 @@ function onFocusout(event: FocusEvent): void {
   border-radius: 9999px;
   background: var(--ui-bg-elevated);
   box-shadow: inset 0 0 0 1px transparent;
-  transition: width 220ms var(--basekit-ease), background-color 160ms linear, box-shadow 160ms linear;
+  transition: width calc(220ms * var(--basekit-pace)) var(--basekit-ease), background-color calc(160ms * var(--basekit-fade)) linear, box-shadow calc(160ms * var(--basekit-fade)) linear;
 }
 .basekit-search--open {
   width: var(--basekit-search-width, 16rem);
   background: var(--ui-bg);
   box-shadow: inset 0 0 0 1px var(--ui-border-accented);
-  transition-duration: 340ms, 160ms, 160ms;
+  transition-duration: calc(340ms * var(--basekit-pace)), calc(160ms * var(--basekit-fade)), calc(160ms * var(--basekit-fade));
 }
 .basekit-search:has(:focus-visible) {
   box-shadow: inset 0 0 0 2px var(--basekit-accent);
@@ -125,20 +128,15 @@ function onFocusout(event: FocusEvent): void {
   font-size: 0.875rem;
   outline: none;
   opacity: 0;
-  transition: opacity 90ms linear;
+  transition: opacity calc(90ms * var(--basekit-fade)) linear;
 }
 .basekit-search__input::placeholder { color: var(--ui-text-dimmed); }
 .basekit-search--open .basekit-search__input {
   opacity: 1;
-  transition: opacity 200ms linear 100ms;
+  transition: opacity calc(200ms * var(--basekit-fade)) linear calc(100ms * var(--basekit-pace));
 }
 /* Below 16 px iOS zooms into the page on focus. */
 @media (pointer: coarse) {
   .basekit-search__input { font-size: 1rem; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .basekit-search,
-  .basekit-search__input,
-  .basekit-search--open .basekit-search__input { transition: none; }
 }
 </style>

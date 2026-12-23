@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, useTemplateRef } from 'vue'
+import type { BaseKitMotion } from '../utils/motion'
 
 /**
  * A button that turns into the progress of what it started.
@@ -26,6 +27,8 @@ import { computed, onBeforeUnmount, ref, useTemplateRef } from 'vue'
  * changes that.
  */
 const props = withDefaults(defineProps<{
+  /** How much moves, see `utils/motion.ts`. Inherited by default. */
+  motion?: BaseKitMotion
   action: (report: (percent: number) => void) => unknown
   label: string
   icon?: string
@@ -91,7 +94,7 @@ defineExpose({ reset })
   <div
     ref="root" class="basekit-progress" :class="`basekit-progress--${status}`"
     :style="{ '--basekit-progress-start': `${start}px`, '--basekit-progress-ground': ground }"
-    data-test="progress" :data-status="status"
+    data-test="progress" :data-basekit-motion="motion" :data-status="status"
   >
     <span class="basekit-progress__track" aria-hidden="true">
       <span
@@ -125,12 +128,12 @@ defineExpose({ reset })
 }
 .basekit-progress__button {
   position: relative;
-  transition: opacity 160ms linear 160ms;
+  transition: opacity calc(160ms * var(--basekit-fade)) linear calc(160ms * var(--basekit-pace));
 }
 .basekit-progress--running .basekit-progress__button {
   opacity: 0;
   pointer-events: none;
-  transition: opacity 90ms linear;
+  transition: opacity calc(90ms * var(--basekit-fade)) linear;
 }
 
 /* Lies under the button in its colour and size, then flattens. */
@@ -146,10 +149,10 @@ defineExpose({ reset })
   opacity: 0;
   transform: translateY(-50%);
   transition:
-    width 380ms var(--basekit-ease),
-    height 380ms var(--basekit-ease),
-    background-color 260ms linear,
-    opacity 0ms linear 380ms;
+    width calc(380ms * var(--basekit-pace)) var(--basekit-ease),
+    height calc(380ms * var(--basekit-pace)) var(--basekit-ease),
+    background-color calc(260ms * var(--basekit-fade)) linear,
+    opacity 0ms linear calc(380ms * var(--basekit-pace));
 }
 .basekit-progress--running .basekit-progress__track {
   width: calc(100% - 3.5rem);
@@ -166,17 +169,20 @@ defineExpose({ reset })
   opacity: 0;
   transform: scaleX(0);
   transform-origin: left;
-  transition: transform 260ms ease-out, opacity 160ms linear;
+  transition: transform calc(260ms * var(--basekit-pace)) ease-out, opacity calc(160ms * var(--basekit-fade)) linear;
 }
 .basekit-progress--running .basekit-progress__fill {
   opacity: 1;
 }
-.basekit-progress__fill--unknown {
-  animation: basekit-progress-unknown 1400ms ease-in-out infinite;
+/* Where nothing travels it is a still, pale bar: at work, without a claim how far. */
+.basekit-progress--running .basekit-progress__fill--unknown {
+  opacity: 0.4;
+  transform: none;
+  animation: basekit-progress-unknown calc(1400ms * min(var(--basekit-pace), 1)) ease-in-out infinite;
 }
 @keyframes basekit-progress-unknown {
-  from { transform: translateX(-40%) scaleX(0.4); }
-  to { transform: translateX(100%) scaleX(0.4); }
+  from { opacity: 1; transform: translateX(-40%) scaleX(0.4); }
+  to { opacity: 1; transform: translateX(100%) scaleX(0.4); }
 }
 .basekit-progress__percent {
   position: absolute;
@@ -184,20 +190,5 @@ defineExpose({ reset })
   color: var(--ui-text-muted);
   font-size: 0.75rem;
   font-variant-numeric: tabular-nums;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .basekit-progress__track,
-  .basekit-progress__fill,
-  .basekit-progress__button,
-  .basekit-progress--running .basekit-progress__button {
-    transition: none;
-  }
-  /* A still, half-filled bar: at work, without a claim how far. */
-  .basekit-progress__fill--unknown {
-    animation: none;
-    opacity: 0.4 !important;
-    transform: none;
-  }
 }
 </style>

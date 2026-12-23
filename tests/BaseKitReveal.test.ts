@@ -12,7 +12,7 @@ describe('BaseKitReveal', () => {
   })
 
   it('staggers by place and stops adding up after the eighth', () => {
-    expect(delay(1)).toContain('* 1)')
+    expect(delay(1)).toContain('* 1 *')
     expect(delay(50)).toBe(delay(7))
   })
 

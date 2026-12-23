@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { NuxtLink } from '#components'
+import type { BaseKitMotion } from '../utils/motion'
 
 /**
  * The container, in four weights.
@@ -25,6 +26,8 @@ import { NuxtLink } from '#components'
  * does nothing promises a click that is not there.
  */
 const props = withDefaults(defineProps<{
+  /** How much moves, see `utils/motion.ts`. Inherited by default. */
+  motion?: BaseKitMotion
   variant?: 'outline' | 'raised' | 'quiet' | 'edge'
   /** Colour of the edge and of the icon. */
   tone?: 'neutral' | 'accent' | 'ok' | 'warn' | 'error'
@@ -56,7 +59,7 @@ const active = computed(() => !!props.to || props.clickable)
 <template>
   <component
     :is="as" class="basekit-card" :class="[`basekit-card--${variant}`, { 'basekit-card--active': active }]"
-    :data-tone="tone" data-test="card"
+    :data-tone="tone" data-test="card" :data-basekit-motion="motion"
   >
     <header v-if="title || $slots.eyebrow || $slots.actions" class="flex items-start gap-3">
       <UIcon v-if="icon" :name="icon" class="basekit-card__icon mt-0.5 size-4 shrink-0" />
@@ -118,16 +121,16 @@ const active = computed(() => !!props.to || props.clickable)
   background: var(--basekit-tone);
   clip-path: inset(0.75rem calc(100% - 3px) 0.75rem 0 round 0 3px 3px 0);
   pointer-events: none;
-  transition: clip-path var(--basekit-motion) var(--basekit-ease), background-color var(--basekit-motion) var(--basekit-ease);
+  transition: clip-path calc(var(--basekit-motion) * var(--basekit-pace)) var(--basekit-ease), background-color calc(var(--basekit-motion) * var(--basekit-fade)) var(--basekit-ease);
 }
 .basekit-card--edge:dir(rtl)::before { clip-path: inset(0.75rem 0 0.75rem calc(100% - 3px) round 3px 0 0 3px); }
 
 .basekit-card--active {
   transition:
-    transform 240ms var(--basekit-ease),
-    box-shadow 240ms var(--basekit-ease),
-    border-color 160ms linear,
-    background-color 160ms linear;
+    transform calc(240ms * var(--basekit-pace)) var(--basekit-ease-move),
+    box-shadow calc(240ms * var(--basekit-fade)) var(--basekit-ease),
+    border-color calc(160ms * var(--basekit-fade)) linear,
+    background-color calc(160ms * var(--basekit-fade)) linear;
 }
 .basekit-card__hit { outline: none; }
 .basekit-card__hit::after {
@@ -145,7 +148,7 @@ const active = computed(() => !!props.to || props.clickable)
 /* Touch has no hover; there the state would stick after the tap. */
 @media (hover: hover) {
   .basekit-card--active:hover:not(:active) {
-    transform: translateY(calc(var(--basekit-lift) * -1));
+    transform: translateY(calc(var(--basekit-lift) * -1 * var(--basekit-travel)));
     border-color: var(--ui-border-accented);
     box-shadow: var(--basekit-shadow-lifted);
   }
@@ -155,11 +158,5 @@ const active = computed(() => !!props.to || props.clickable)
   }
   .basekit-card--active.basekit-card--edge:hover::before { clip-path: inset(0 calc(100% - 3px) 0 0 round 0); }
   .basekit-card--active.basekit-card--edge:dir(rtl):hover::before { clip-path: inset(0 0 0 calc(100% - 3px) round 0); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .basekit-card--active,
-  .basekit-card--edge::before { transition: none; }
-  .basekit-card--active:hover:not(:active) { transform: none; }
 }
 </style>

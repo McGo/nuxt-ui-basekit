@@ -9,6 +9,7 @@ export interface BaseKitAvatarStackItem {
 
 <script setup lang="ts">
 import { computed } from 'vue'
+import type { BaseKitMotion } from '../utils/motion'
 
 /**
  * Who is part of it: faces in a pile that fans out under the pointer.
@@ -23,6 +24,8 @@ import { computed } from 'vue'
  * the pile stays a pile: where the names matter there, write them out.
  */
 const props = withDefaults(defineProps<{
+  /** How much moves, see `utils/motion.ts`. Inherited by default. */
+  motion?: BaseKitMotion
   items: BaseKitAvatarStackItem[]
   max?: number
   /** Accessible name of the list, such as "Members". */
@@ -38,7 +41,7 @@ const count = computed(() => shown.value.length + (rest.value.length ? 1 : 0))
 </script>
 
 <template>
-  <ul class="basekit-avatars" :aria-label="label" :style="{ '--basekit-avatars': count }" data-test="avatar-stack">
+  <ul class="basekit-avatars" :aria-label="label" :style="{ '--basekit-avatars': count }" data-test="avatar-stack" :data-basekit-motion="motion">
     <li
       v-for="(item, i) in shown" :key="item.key" class="basekit-avatars__item" :title="item.name"
       :style="{ '--basekit-avatar': i }" data-test="avatar"
@@ -76,7 +79,7 @@ const count = computed(() => shown.value.length + (rest.value.length ? 1 : 0))
   border-radius: 9999px;
   box-shadow: 0 0 0 2px var(--ui-bg);
   transform: translateX(calc(var(--basekit-avatar) * var(--basekit-avatar-near)));
-  transition: transform 260ms var(--basekit-ease);
+  transition: transform calc(260ms * var(--basekit-pace)) var(--basekit-ease-move);
 }
 .basekit-avatars__rest {
   display: flex;
@@ -94,12 +97,8 @@ const count = computed(() => shown.value.length + (rest.value.length ? 1 : 0))
   .basekit-avatars:hover .basekit-avatars__item {
     transform: translateX(calc(var(--basekit-avatar) * var(--basekit-avatar-far)));
     /* The far ones have the longer way and start a touch later. */
-    transition-duration: 380ms;
-    transition-delay: calc(var(--basekit-avatar) * 15ms);
+    transition-duration: calc(380ms * var(--basekit-pace));
+    transition-delay: calc(var(--basekit-avatar) * 15ms * var(--basekit-pace));
   }
-}
-@media (prefers-reduced-motion: reduce) {
-  .basekit-avatars__item,
-  .basekit-avatars:hover .basekit-avatars__item { transition: none; }
 }
 </style>

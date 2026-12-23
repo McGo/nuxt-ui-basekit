@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref } from 'vue'
 import { useBaseKitLabels } from '../composables/useBaseKit'
+import type { BaseKitMotion } from '../utils/motion'
 
 /**
  * A button that has to be held before it does anything.
@@ -25,6 +26,8 @@ import { useBaseKitLabels } from '../composables/useBaseKit'
 defineOptions({ inheritAttrs: false })
 
 const props = withDefaults(defineProps<{
+  /** How much moves, see `utils/motion.ts`. Inherited by default. */
+  motion?: BaseKitMotion
   /** Says that it wants to be held. Defaults to `labels.hold`. */
   label?: string
   icon?: string
@@ -112,7 +115,7 @@ onBeforeUnmount(() => clearTimeout(timer))
     class="basekit-hold"
     :class="`basekit-hold--${status}`"
     :style="{ '--basekit-hold': `${duration}ms` }"
-    data-test="hold-button"
+    data-test="hold-button" :data-basekit-motion="motion"
     :data-status="status"
     @pointerdown="onPointerdown"
     @pointerup="release"
@@ -137,10 +140,10 @@ onBeforeUnmount(() => clearTimeout(timer))
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
-  transition: transform 200ms var(--basekit-ease);
+  transition: transform calc(200ms * var(--basekit-pace)) var(--basekit-ease-move);
 }
 .basekit-hold--holding {
-  transform: scale(0.98);
+  transform: scale(calc(1 - 0.02 * var(--basekit-travel)));
 }
 
 /* The text colour, thinned: that fits every colour and variant. */
@@ -152,8 +155,9 @@ onBeforeUnmount(() => clearTimeout(timer))
   opacity: 0.2;
   clip-path: inset(0 100% 0 0);
   pointer-events: none;
-  transition: clip-path 260ms var(--basekit-ease), opacity 260ms linear;
+  transition: clip-path calc(260ms * var(--basekit-pace)) var(--basekit-ease), opacity calc(260ms * var(--basekit-fade)) linear;
 }
+/* Runs at every level: it says how long is left, which is not decoration. */
 .basekit-hold--holding .basekit-hold__fill {
   clip-path: inset(0);
   transition: clip-path var(--basekit-hold) linear;
@@ -161,15 +165,7 @@ onBeforeUnmount(() => clearTimeout(timer))
 .basekit-hold--done .basekit-hold__fill {
   clip-path: inset(0);
   opacity: 0.32;
-  transition: opacity 120ms linear;
+  transition: opacity calc(120ms * var(--basekit-fade)) linear;
 }
 
-/* The fill stays: it says how long is left, which is not decoration. */
-@media (prefers-reduced-motion: reduce) {
-  .basekit-hold,
-  .basekit-hold--holding {
-    transform: none;
-    transition: none;
-  }
-}
 </style>

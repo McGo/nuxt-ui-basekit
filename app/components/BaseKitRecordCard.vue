@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import BaseKitCard from './BaseKitCard.vue'
+import type { BaseKitMotion } from '../utils/motion'
 
 /**
  * One record of a list as a card: number, title, state, and how far it is.
@@ -20,6 +21,8 @@ import BaseKitCard from './BaseKitCard.vue'
  * with twelve pulsing dots is a page nobody looks at.
  */
 withDefaults(defineProps<{
+  /** How much moves, see `utils/motion.ts`. Inherited by default. */
+  motion?: BaseKitMotion
   title: string
   /** Number or short name, set in the monospaced face. */
   id?: string
@@ -45,7 +48,7 @@ withDefaults(defineProps<{
 </script>
 
 <template>
-  <BaseKitCard :title="title" :to="to" :tone="tone" :variant="variant" as="article" class="basekit-record h-full" :class="{ 'opacity-60': muted }">
+  <BaseKitCard :motion="motion" :title="title" :to="to" :tone="tone" :variant="variant" as="article" class="basekit-record h-full" :class="{ 'opacity-60': muted }">
     <template v-if="id || status" #eyebrow>
       <span class="flex items-center justify-between gap-3">
         <span class="truncate font-mono">{{ id }}</span>
@@ -72,7 +75,7 @@ withDefaults(defineProps<{
   height: 0.375rem;
   border-radius: 50%;
   background: var(--basekit-tone);
-  transition: background-color var(--basekit-motion) var(--basekit-ease);
+  transition: background-color calc(var(--basekit-motion) * var(--basekit-fade)) var(--basekit-ease);
 }
 .basekit-record__dot[data-tone='accent'] { --basekit-tone: var(--basekit-accent); }
 .basekit-record__dot[data-tone='ok'] { --basekit-tone: var(--basekit-state-ok); }
@@ -84,11 +87,12 @@ withDefaults(defineProps<{
   inset: 0;
   border-radius: 50%;
   background: var(--basekit-tone);
-  animation: basekit-record-live 2.4s var(--basekit-ease) infinite;
+  opacity: 0;
+  animation: basekit-record-live calc(2.4s * min(var(--basekit-pace), 1)) var(--basekit-ease) infinite;
 }
 @keyframes basekit-record-live {
   from { opacity: 0.5; transform: scale(1); }
-  70%, to { opacity: 0; transform: scale(3.2); }
+  70%, to { opacity: 0; transform: scale(calc(1 + 2.2 * var(--basekit-travel))); }
 }
 
 .basekit-record__track {
@@ -103,12 +107,6 @@ withDefaults(defineProps<{
   height: 100%;
   transform-origin: left;
   background: var(--basekit-accent);
-  transition: transform 600ms var(--basekit-ease);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .basekit-record__dot--live::after { animation: none; }
-  .basekit-record__dot,
-  .basekit-record__track > span { transition: none; }
+  transition: transform calc(600ms * var(--basekit-pace)) var(--basekit-ease);
 }
 </style>

@@ -1,6 +1,7 @@
 <script setup lang="ts" generic="T">
 import { computed, nextTick, onBeforeUnmount, ref, shallowRef, useTemplateRef, watch } from 'vue'
 import { useBaseKitLabels } from '../composables/useBaseKit'
+import { motionAt, type BaseKitMotion } from '../utils/motion'
 
 /**
  * A list whose order the user decides, by dragging.
@@ -27,6 +28,8 @@ import { useBaseKitLabels } from '../composables/useBaseKit'
  * row back where it came from. The new position is read out.
  */
 const props = withDefaults(defineProps<{
+  /** How much moves, see `utils/motion.ts`. Inherited by default. */
+  motion?: BaseKitMotion
   items: T[]
   /** What identifies a row. */
   itemKey?: (item: T) => string | number
@@ -120,8 +123,9 @@ function escape(event: KeyboardEvent) {
 onBeforeUnmount(() => window.removeEventListener('keydown', escape, true))
 
 function settle(el: HTMLElement | undefined, from: number) {
-  if (!el?.animate || !from || matchMedia('(prefers-reduced-motion: reduce)').matches) return
-  el.animate([{ transform: `translateY(${from}px)` }, { transform: 'none' }], { duration: 200, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' })
+  const duration = 200 * motionAt(el).pace
+  if (!el?.animate || !from || !duration) return
+  el.animate([{ transform: `translateY(${from}px)` }, { transform: 'none' }], { duration, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' })
 }
 
 function commit(from: number, to: number) {
@@ -150,7 +154,7 @@ async function key(event: KeyboardEvent, index: number) {
 
 <template>
   <div>
-    <component :is="tag" ref="root" v-bind="$attrs" class="basekit-sortable" :class="{ 'basekit-sortable--dragging': drag }" data-test="sortable">
+    <component :is="tag" ref="root" v-bind="$attrs" class="basekit-sortable" :class="{ 'basekit-sortable--dragging': drag }" data-test="sortable" :data-basekit-motion="motion">
       <li
         v-for="(item, i) in order" :key="itemKey(item)" class="basekit-sortable__row"
         :class="{ 'basekit-sortable__row--held': drag?.from === i }"
@@ -193,13 +197,13 @@ export default { inheritAttrs: false }
   cursor: grab;
   /* Without it the browser takes the gesture for scrolling. */
   touch-action: none;
-  transition: color 160ms linear;
+  transition: color calc(160ms * var(--basekit-fade)) linear;
 }
 .basekit-sortable__grip:hover { color: var(--ui-text); }
 .basekit-sortable__grip:focus-visible { outline: 2px solid var(--basekit-accent); outline-offset: -2px; }
 
 .basekit-sortable--dragging { user-select: none; }
-.basekit-sortable--dragging .basekit-sortable__row { transition: transform var(--basekit-motion) var(--basekit-ease); }
+.basekit-sortable--dragging .basekit-sortable__row { transition: transform calc(var(--basekit-motion) * var(--basekit-pace)) var(--basekit-ease-move); }
 .basekit-sortable--dragging .basekit-sortable__row--held {
   z-index: 1;
   position: relative;
@@ -212,8 +216,5 @@ export default { inheritAttrs: false }
 
 @media (pointer: coarse) {
   .basekit-sortable__grip { width: 2.75rem; height: 2.75rem; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .basekit-sortable--dragging .basekit-sortable__row { transition: none; }
 }
 </style>

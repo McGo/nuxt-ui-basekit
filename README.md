@@ -48,6 +48,10 @@ it:
 | Text | `BaseKitMarkdownEditor` |
 | Charts | `BaseKitChartBars` · `-Columns` · `-Donut` · `-Meter` · `-Sparkline` · `-Share` · `-Strip` · `-Figure` |
 
+How much moves is adjustable in four steps, `none`, `light`, `enhanced` and
+`max`, for the application and per component: see
+[Motion levels](COMPONENTS.md#motion-levels).
+
 Each component carries its reasoning in the file header — what it does, when it
 is the right choice and when it is not. [COMPONENTS.md](https://github.com/McGo/nuxt-ui-basekit/blob/main/COMPONENTS.md) has the
 short version of each, with a screenshot.

@@ -62,7 +62,7 @@ defineEmits<{ apply: [] }>()
 
 <template>
   <div
-    class="basekit-choice-card overflow-hidden rounded-lg border bg-white transition-colors dark:bg-neutral-900"
+    class="basekit-choice-card overflow-hidden rounded-lg border bg-white transition-colors duration-[calc(150ms*var(--basekit-fade))] dark:bg-neutral-900"
     :class="active
       ? 'border-primary-500 ring-1 ring-primary-500'
       : 'border-neutral-200 dark:border-neutral-800'"

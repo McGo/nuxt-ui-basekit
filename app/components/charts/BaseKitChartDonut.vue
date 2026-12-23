@@ -129,7 +129,7 @@ const legend = computed(() =>
         :stroke-width="THICKNESS"
         stroke-linecap="butt"
         :opacity="active === null || active === arc.key ? 1 : 0.4"
-        class="transition-opacity"
+        class="transition-opacity duration-[calc(150ms*var(--basekit-fade))]"
         tabindex="0"
         role="button"
         :aria-label="`${arc.label}: ${number(arc.value)}`"

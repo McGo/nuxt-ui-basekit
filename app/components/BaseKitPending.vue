@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useBaseKitLabels } from '../composables/useBaseKit'
+import type { BaseKitMotion } from '../utils/motion'
 
 /**
  * A loading state for a page or a section of one.
@@ -38,6 +39,8 @@ import { useBaseKitLabels } from '../composables/useBaseKit'
  * of its own.
  */
 withDefaults(defineProps<{
+  /** How much moves, see `utils/motion.ts`. Inherited by default. */
+  motion?: BaseKitMotion
   /** While true, the spinner stands in for the content. */
   pending?: boolean
   /** Optional label below the spinner. */
@@ -63,7 +66,7 @@ const labels = useBaseKitLabels()
 </script>
 
 <template>
-  <div v-if="$slots.skeleton" class="basekit-pending" :aria-busy="pending" data-test="pending-handoff">
+  <div v-if="$slots.skeleton" class="basekit-pending" :aria-busy="pending" data-test="pending-handoff" :data-basekit-motion="motion">
     <span class="sr-only" role="status">{{ pending ? label ?? labels.loading : '' }}</span>
     <Transition name="basekit-handoff">
       <div v-if="pending" class="basekit-pending__skeleton" aria-hidden="true" data-test="pending-skeleton">
@@ -109,7 +112,7 @@ const labels = useBaseKitLabels()
   background: linear-gradient(100deg, transparent 30%, color-mix(in srgb, var(--ui-bg) 70%, transparent) 50%, transparent 70%);
   content: "";
   transform: translateX(-100%);
-  animation: basekit-pending-sheen 1500ms ease-in-out infinite;
+  animation: basekit-pending-sheen calc(1500ms * min(var(--basekit-pace), 1)) ease-in-out infinite;
 }
 @keyframes basekit-pending-sheen {
   to { transform: translateX(100%); }
@@ -119,7 +122,7 @@ const labels = useBaseKitLabels()
 .basekit-handoff-enter-active {
   mask-image: linear-gradient(to bottom, #000 34%, transparent 66%);
   mask-size: 100% 300%;
-  animation: basekit-handoff 620ms ease-in-out both;
+  animation: basekit-handoff calc(620ms * var(--basekit-fade)) ease-in-out both;
 }
 .basekit-handoff-leave-active {
   position: absolute;
@@ -127,21 +130,15 @@ const labels = useBaseKitLabels()
   mask-image: linear-gradient(to bottom, transparent 34%, #000 66%);
   mask-size: 100% 300%;
   pointer-events: none;
-  animation: basekit-handoff 620ms ease-in-out both;
+  animation: basekit-handoff-leave calc(620ms * var(--basekit-fade)) ease-in-out both;
 }
+/* Where nothing travels the edge stands still and both fade instead. */
 @keyframes basekit-handoff {
-  from { mask-position: 0 100%; }
-  to { mask-position: 0 0; }
+  from { mask-position: 0 calc(100% * min(var(--basekit-travel), 1)); opacity: min(var(--basekit-travel), 1); }
+  to { mask-position: 0 0; opacity: 1; }
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .basekit-pending__skeleton::after,
-  .basekit-handoff-enter-active,
-  .basekit-handoff-leave-active {
-    animation: none;
-  }
-  .basekit-handoff-enter-active {
-    mask-image: none;
-  }
+@keyframes basekit-handoff-leave {
+  from { mask-position: 0 100%; opacity: 1; }
+  to { mask-position: 0 calc(100% * (1 - min(var(--basekit-travel), 1))); opacity: min(var(--basekit-travel), 1); }
 }
 </style>

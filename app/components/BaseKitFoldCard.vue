@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useId } from 'vue'
 import BaseKitCollapse from './BaseKitCollapse.vue'
+import type { BaseKitMotion } from '../utils/motion'
 
 /**
  * A card that shows one line and keeps the rest until asked.
@@ -15,6 +16,8 @@ import BaseKitCollapse from './BaseKitCollapse.vue'
  * folded it is inert: neither the tab key nor a screen reader gets lost in it.
  */
 withDefaults(defineProps<{
+  /** How much moves, see `utils/motion.ts`. Inherited by default. */
+  motion?: BaseKitMotion
   title: string
   summary?: string
   icon?: string
@@ -30,7 +33,7 @@ const id = useId()
 </script>
 
 <template>
-  <section class="basekit-fold" :class="[`basekit-fold--${variant}`]" data-test="fold">
+  <section class="basekit-fold" :class="[`basekit-fold--${variant}`]" data-test="fold" :data-basekit-motion="motion">
     <h3>
       <button type="button" class="basekit-fold__head" :aria-expanded="open" :aria-controls="id" data-test="fold-toggle" @click="open = !open">
         <UIcon v-if="icon" :name="icon" class="size-4 shrink-0 text-dimmed" />
@@ -70,10 +73,6 @@ const id = useId()
   outline: 2px solid var(--basekit-accent);
   outline-offset: 2px;
 }
-.basekit-fold__chevron { transition: transform 320ms var(--basekit-ease); }
+.basekit-fold__chevron { transition: transform calc(320ms * var(--basekit-pace)) var(--basekit-ease-move); }
 .basekit-fold__chevron--open { transform: rotate(180deg); }
-
-@media (prefers-reduced-motion: reduce) {
-  .basekit-fold__chevron { transition: none; }
-}
 </style>

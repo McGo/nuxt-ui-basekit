@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useBaseKitLabels } from '../composables/useBaseKit'
+import type { BaseKitMotion } from '../utils/motion'
 
 /**
  * The round tick at the front of a list row — for a shopping list, a task
@@ -23,6 +24,8 @@ import { useBaseKitLabels } from '../composables/useBaseKit'
  * stylesheet.
  */
 const props = withDefaults(defineProps<{
+  /** How much moves, see `utils/motion.ts`. Inherited by default. */
+  motion?: BaseKitMotion
   checked?: boolean
   /** Accessible name while unchecked. Defaults to `labels.check`. */
   label?: string
@@ -62,7 +65,7 @@ watch(() => props.checked, (now, before) => {
     :aria-pressed="checked"
     :title="name"
     :disabled="disabled"
-    data-test="check-button"
+    data-test="check-button" :data-basekit-motion="motion"
     @click="emit('toggle')"
   >
     <span v-if="plays" :key="plays" class="basekit-check__ring" aria-hidden="true" data-test="check-ring" />
@@ -98,14 +101,14 @@ watch(() => props.checked, (now, before) => {
   border-radius: 9999px;
   color: transparent;
   box-shadow: inset 0 0 0 2px var(--basekit-border-strong);
-  transition: transform 150ms ease, color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+  transition: transform calc(150ms * var(--basekit-pace)) ease, color calc(150ms * var(--basekit-fade)) ease, box-shadow calc(150ms * var(--basekit-fade)) ease, background-color calc(150ms * var(--basekit-fade)) ease;
 }
 .basekit-check:not(:disabled):hover .basekit-check__circle {
   color: var(--basekit-check);
   box-shadow: inset 0 0 0 2px var(--basekit-check);
 }
 .basekit-check:not(:disabled):active .basekit-check__circle {
-  transform: scale(0.9);
+  transform: scale(calc(1 - 0.1 * var(--basekit-travel)));
 }
 .basekit-check--on .basekit-check__circle,
 .basekit-check--on:not(:disabled):hover .basekit-check__circle {
@@ -116,11 +119,11 @@ watch(() => props.checked, (now, before) => {
 
 /* The circle gives once, so the tap is felt as well as seen. */
 .basekit-check__circle--pop {
-  animation: basekit-check-pop 320ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  animation: basekit-check-pop calc(320ms * var(--basekit-pace)) cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 @keyframes basekit-check-pop {
-  0% { transform: scale(0.7); }
-  60% { transform: scale(1.15); }
+  0% { transform: scale(calc(1 - 0.3 * var(--basekit-travel))); }
+  60% { transform: scale(calc(1 + 0.15 * var(--basekit-travel))); }
   100% { transform: scale(1); }
 }
 
@@ -132,17 +135,10 @@ watch(() => props.checked, (now, before) => {
   border-radius: 9999px;
   opacity: 0;
   pointer-events: none;
-  animation: basekit-check-ring 550ms ease-out;
+  animation: basekit-check-ring calc(550ms * var(--basekit-pace)) ease-out;
 }
 @keyframes basekit-check-ring {
   from { transform: scale(1); opacity: 0.6; }
-  to { transform: scale(2); opacity: 0; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .basekit-check__circle--pop,
-  .basekit-check__ring {
-    animation: none;
-  }
+  to { transform: scale(calc(1 + var(--basekit-travel))); opacity: 0; }
 }
 </style>

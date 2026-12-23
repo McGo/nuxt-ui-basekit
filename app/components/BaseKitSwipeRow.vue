@@ -9,6 +9,7 @@ export interface BaseKitSwipeAction {
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, useTemplateRef, watch } from 'vue'
+import type { BaseKitMotion } from '../utils/motion'
 
 /**
  * A list row that slides aside and shows what can be done with it.
@@ -39,7 +40,7 @@ import { computed, onBeforeUnmount, ref, useTemplateRef, watch } from 'vue'
  * Two or three actions fit on a phone. The row needs an opaque ground, which is
  * `--ui-bg`; padding belongs into the slot.
  */
-const props = defineProps<{ actions: BaseKitSwipeAction[] }>()
+const props = defineProps<{ motion?: BaseKitMotion, actions: BaseKitSwipeAction[] }>()
 const emit = defineEmits<{ select: [key: string] }>()
 const open = defineModel<boolean>('open', { default: false })
 
@@ -144,7 +145,7 @@ onBeforeUnmount(unlisten)
     class="basekit-swipe"
     :class="{ 'basekit-swipe--dragging': dragged !== null }"
     :style="{ '--basekit-swipe': `${offset}px` }"
-    data-test="swipe-row"
+    data-test="swipe-row" :data-basekit-motion="motion"
     :data-open="open"
     @keydown.esc="open = false"
   >
@@ -187,7 +188,7 @@ onBeforeUnmount(unlisten)
   position: relative;
   background: var(--ui-bg);
   transform: translateX(calc(var(--basekit-swipe) * -1));
-  transition: transform var(--basekit-motion) var(--basekit-ease);
+  transition: transform calc(var(--basekit-motion) * var(--basekit-pace)) var(--basekit-ease);
   touch-action: pan-y;
 }
 .basekit-swipe__actions {
@@ -197,7 +198,7 @@ onBeforeUnmount(unlisten)
   display: flex;
   width: var(--basekit-swipe);
   overflow: clip;
-  transition: width var(--basekit-motion) var(--basekit-ease);
+  transition: width calc(var(--basekit-motion) * var(--basekit-pace)) var(--basekit-ease);
 }
 .basekit-swipe--dragging {
   cursor: grabbing;
@@ -226,12 +227,5 @@ onBeforeUnmount(unlisten)
 .basekit-swipe__action:focus-visible {
   outline: 2px solid currentColor;
   outline-offset: -4px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .basekit-swipe__content,
-  .basekit-swipe__actions {
-    transition: none;
-  }
 }
 </style>

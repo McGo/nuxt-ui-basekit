@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import type { BaseKitMotion } from '../utils/motion'
+
 /**
  * Text that gets struck through by a line drawn from the left.
  *
@@ -18,6 +20,8 @@
  * The line takes the text colour. Muting the text is up to the caller.
  */
 withDefaults(defineProps<{
+  /** How much moves, see `utils/motion.ts`. Inherited by default. */
+  motion?: BaseKitMotion
   active?: boolean
 }>(), {
   active: false,
@@ -25,7 +29,7 @@ withDefaults(defineProps<{
 </script>
 
 <template>
-  <span class="basekit-strike" :class="{ 'basekit-strike--on': active }" data-test="strike" :data-active="active">
+  <span class="basekit-strike" :class="{ 'basekit-strike--on': active }" data-test="strike" :data-basekit-motion="motion" :data-active="active">
     <slot />
   </span>
 </template>
@@ -36,15 +40,9 @@ withDefaults(defineProps<{
   background-repeat: no-repeat;
   background-position: 0 58%;
   background-size: 0% 1.5px;
-  transition: background-size 450ms ease-in-out;
+  transition: background-size calc(450ms * var(--basekit-pace)) ease-in-out;
 }
 .basekit-strike--on {
   background-size: 100% 1.5px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .basekit-strike {
-    transition: none;
-  }
 }
 </style>

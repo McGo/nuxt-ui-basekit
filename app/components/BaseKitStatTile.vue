@@ -50,7 +50,7 @@ const flagged = computed(() => props.value > 0 && props.tone === 'alert')
   <component
     :is="props.href ? NuxtLink : 'div'"
     :to="props.href"
-    class="block rounded-lg border border-default bg-default p-4 transition-colors"
+    class="block rounded-lg border border-default bg-default p-4 transition-colors duration-[calc(150ms*var(--basekit-fade))]"
     :class="props.href ? 'hover:bg-elevated/60' : ''"
   >
     <div class="flex items-center gap-2">

@@ -48,10 +48,10 @@ describe('inkWipe', () => {
     expect(change).toHaveBeenCalledTimes(1)
   })
 
-  it('simply changes under reduced motion', async () => {
+  it('simply changes where not even fades are wanted', async () => {
     const start = vi.fn()
     Object.assign(document, { startViewTransition: start })
-    vi.stubGlobal('matchMedia', () => ({ matches: true }))
+    vi.stubGlobal('getComputedStyle', () => ({ getPropertyValue: (name: string) => name === '--basekit-fade' ? '0' : '' }))
     const change = vi.fn()
     await inkWipe(change)
     expect(change).toHaveBeenCalledTimes(1)

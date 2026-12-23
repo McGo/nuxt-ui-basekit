@@ -2,6 +2,7 @@
 import { computed, useTemplateRef } from 'vue'
 import { useBaseKitLabels } from '../composables/useBaseKit'
 import { inkWipe } from '../utils/ink-wipe'
+import type { BaseKitMotion } from '../utils/motion'
 
 /**
  * Switches between light and dark, and the new theme spreads out from the
@@ -24,6 +25,11 @@ import { inkWipe } from '../utils/ink-wipe'
  *
  * Further attributes (`size`, `variant`, …) reach the `UButton`.
  */
+defineProps<{
+  /** How much moves, see `utils/motion.ts`. Inherited by default. */
+  motion?: BaseKitMotion
+}>()
+
 const dark = defineModel<boolean>('dark', { default: false })
 
 const labels = useBaseKitLabels()
@@ -37,7 +43,7 @@ function toggle(): void {
 </script>
 
 <template>
-  <UButton color="neutral" variant="ghost" :aria-label="name" :title="name" data-test="theme-toggle" @click="toggle">
+  <UButton color="neutral" variant="ghost" :aria-label="name" :title="name" data-test="theme-toggle" :data-basekit-motion="motion" @click="toggle">
     <span ref="anchor" class="inline-flex">
       <BaseKitIconSwap :name="dark ? 'i-lucide-moon' : 'i-lucide-sun'" />
     </span>

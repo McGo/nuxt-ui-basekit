@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import type { BaseKitMotion } from '../utils/motion'
 
 /**
  * Pull down at the top of a list to reload it.
@@ -44,6 +45,8 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
  * inert.
  */
 const props = withDefaults(defineProps<{
+  /** How much moves, see `utils/motion.ts`. Inherited by default. */
+  motion?: BaseKitMotion
   /** The element that scrolls. `null` until the caller has it. */
   target: HTMLElement | null | undefined
   /** Called on release past the threshold. May return a promise. */
@@ -154,7 +157,7 @@ defineExpose({ pull, busy, dragging })
 </script>
 
 <template>
-  <div class="basekit-pull" data-test="pull-to-refresh">
+  <div class="basekit-pull" data-test="pull-to-refresh" :data-basekit-motion="motion">
     <div
       v-show="pull > 0 || busy"
       class="basekit-pull-indicator"
@@ -205,12 +208,12 @@ defineExpose({ pull, busy, dragging })
 
   /* Glide back after release; while the finger is down it follows directly. */
   .basekit-pull-settling {
-    transition: transform 180ms ease-out, opacity 180ms ease-out;
+    transition: transform calc(180ms * var(--basekit-pace)) ease-out, opacity calc(180ms * var(--basekit-fade)) ease-out;
   }
 
   .basekit-pull-indicator :deep(svg),
   .basekit-pull-indicator > * {
-    transition: transform 150ms ease-out;
+    transition: transform calc(150ms * var(--basekit-pace)) ease-out;
   }
 }
 </style>
