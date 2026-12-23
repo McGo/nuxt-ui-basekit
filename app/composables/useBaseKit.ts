@@ -41,6 +41,10 @@ export interface BaseKitLabels {
   change: string
   edit: string
   cancel: string
+  /** Accessible name of the cross in `BaseKitExpandCard`. */
+  close: string
+  /** Accessible name of the cross in `BaseKitSearchExpand`. */
+  clear: string
   confirm: string
   /**
    * Fallback label for the action in `BaseKitPageBar` — the common case is
@@ -178,6 +182,8 @@ export const BASEKIT_DEFAULTS: BaseKitConfig = {
     change: 'Change',
     edit: 'Edit',
     cancel: 'Cancel',
+    close: 'Close',
+    clear: 'Clear',
     confirm: 'Confirm',
     save: 'Save',
     saved: 'Saved',

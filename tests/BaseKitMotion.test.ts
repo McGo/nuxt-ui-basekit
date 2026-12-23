@@ -37,6 +37,26 @@ describe('BaseKitNumber', () => {
   })
 })
 
+describe('BaseKitNumber, rolling', () => {
+  it('turns each digit straight to its new value and keeps the places from the right', async () => {
+    const w = mount(BaseKitNumber, { props: { value: 98, variant: 'roll', format: String } })
+    const digits = () => w.findAll('.basekit-number__strip').map(s => (s.element as HTMLElement).style.getPropertyValue('--basekit-digit'))
+    expect(digits()).toEqual(['9', '8'])
+    const ones = w.findAll('.basekit-number__strip')[1]!.element
+
+    await w.setProps({ value: 103 })
+    expect(digits()).toEqual(['1', '0', '3'])
+    expect(w.findAll('.basekit-number__strip')[2]!.element).toBe(ones)
+    expect(w.get('.sr-only').text()).toBe('103')
+  })
+
+  it('leaves separators alone', () => {
+    const w = mount(BaseKitNumber, { props: { value: 1248, variant: 'roll' } })
+    expect(w.findAll('.basekit-number__place')).toHaveLength(5)
+    expect(w.findAll('.basekit-number__strip')).toHaveLength(4)
+  })
+})
+
 describe('BaseKitDoneMark', () => {
   it('plays only when it becomes done', async () => {
     expect(mount(BaseKitDoneMark, { props: { done: true } }).classes()).not.toContain('basekit-done--play')

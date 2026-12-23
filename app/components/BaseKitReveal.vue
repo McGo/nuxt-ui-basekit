@@ -18,6 +18,14 @@ import { computed } from 'vue'
  * `transform` is left behind — that would turn the block into the containing
  * block of every fixed or sticky element inside it.
  *
+ * `variant="mask"` uncovers the block from its lower edge instead, for a picture
+ * or a chart. The block stands still and only its visible part grows, which
+ * suits something that is looked at rather than read.
+ *
+ * `variant="settle"` lets what is inside a card arrive a touch after the card
+ * itself, one part after another: the direct children of the slot's element.
+ * For one or two cards that appear on an action, not for a full page.
+ *
  * Use it for the three to six large parts of a page, not for each row in them.
  */
 const props = withDefaults(defineProps<{
@@ -25,9 +33,11 @@ const props = withDefaults(defineProps<{
   index?: number
   /** Rendered element. */
   as?: string
+  variant?: 'rise' | 'mask' | 'settle'
 }>(), {
   index: 0,
   as: 'div',
+  variant: 'rise',
 })
 
 const LAST = 7
@@ -35,7 +45,7 @@ const step = computed(() => Math.min(Math.max(props.index, 0), LAST))
 </script>
 
 <template>
-  <component :is="as" class="basekit-reveal" :style="{ animationDelay: `calc(var(--basekit-stagger) * ${step})` }" data-test="reveal">
+  <component :is="as" class="basekit-reveal" :class="variant !== 'rise' && `basekit-reveal--${variant}`" :style="{ animationDelay: `calc(var(--basekit-stagger) * ${step})` }" data-test="reveal">
     <slot />
   </component>
 </template>
@@ -52,8 +62,25 @@ const step = computed(() => Math.min(Math.max(props.index, 0), LAST))
   }
 }
 
+.basekit-reveal--mask {
+  animation-name: basekit-reveal-mask;
+  animation-duration: calc(var(--basekit-motion) * 1.7);
+}
+@keyframes basekit-reveal-mask {
+  from { clip-path: inset(100% 0 0 0 round calc(var(--ui-radius) * 2)); }
+  to { clip-path: inset(0 round calc(var(--ui-radius) * 2)); }
+}
+
+.basekit-reveal--settle :deep(> * > *) {
+  animation: basekit-reveal calc(var(--basekit-motion) * 1.3) var(--basekit-ease) calc(var(--basekit-stagger) * 4) backwards;
+}
+.basekit-reveal--settle :deep(> * > :nth-child(1)) { animation-delay: calc(var(--basekit-stagger) * 1.5); }
+.basekit-reveal--settle :deep(> * > :nth-child(2)) { animation-delay: calc(var(--basekit-stagger) * 2.5); }
+.basekit-reveal--settle :deep(> * > :nth-child(3)) { animation-delay: calc(var(--basekit-stagger) * 3.5); }
+
 @media (prefers-reduced-motion: reduce) {
-  .basekit-reveal {
+  .basekit-reveal,
+  .basekit-reveal--settle :deep(> * > *) {
     animation: none;
   }
 }

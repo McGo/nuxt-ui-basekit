@@ -15,4 +15,10 @@ describe('BaseKitReveal', () => {
     expect(delay(1)).toContain('* 1)')
     expect(delay(50)).toBe(delay(7))
   })
+
+  it('uncovers instead of rising when asked to', () => {
+    expect(mount(BaseKitReveal).classes()).not.toContain('basekit-reveal--mask')
+    expect(mount(BaseKitReveal, { props: { variant: 'mask' } }).classes()).toContain('basekit-reveal--mask')
+    expect(mount(BaseKitReveal, { props: { variant: 'settle' } }).classes()).toContain('basekit-reveal--settle')
+  })
 })

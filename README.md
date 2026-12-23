@@ -41,7 +41,7 @@ it:
 |---|---|
 | Structure | `BaseKitPageBar` · `BaseKitTabs` · `BaseKitSectionTabs` · `BaseKitSettingRow` · `BaseKitFormSection` · `BaseKitEmptyState` · `BaseKitChoiceCard` · `BaseKitPending` |
 | Lists | `BaseKitDataTable` · `BaseKitSwipeRow` · `BaseKitStatTile` · `BaseKitCheckButton` · `BaseKitStrike` · `BaseKitCollapse` + `useDelayedCheck()` |
-| Motion | `BaseKitFlow` · `BaseKitSwap` · `BaseKitIconSwap` · `BaseKitNumber` · `BaseKitDoneMark` · `BaseKitActionButton` · `BaseKitHoldButton` · `BaseKitThemeToggle` + `inkWipe()` |
+| Motion | `BaseKitFlow` · `BaseKitSwap` · `BaseKitIconSwap` · `BaseKitNumber` · `BaseKitDoneMark` · `BaseKitActionButton` · `BaseKitHoldButton` · `BaseKitThemeToggle` + `inkWipe()` · `BaseKitExpandCard` · `BaseKitProgressButton` · `BaseKitSearchExpand` · `BaseKitAvatarStack` · `BaseKitRubberBand` · `useOptimistic()` · `flyTo()` |
 | Pickers | `BaseKitRecordPicker` · `BaseKitIconPicker` · `BaseKitFileUpload` |
 | Navigation | `BaseKitBackLink` · `BaseKitViewLink` · `BaseKitScopeBreadcrumb` |
 | Confirmation | `BaseKitConfirmModal` + `useConfirm()` |

@@ -1,6 +1,6 @@
 # Motion Components
 
-> Concept document — Status: **implemented** (first two rounds), further candidates open
+> Concept document — Status: **implemented** (four rounds), motion levels and changes to existing components proposed
 
 ## Purpose
 
@@ -24,6 +24,29 @@ everyday UI, shorter exits) apply to all components.
 - Nothing plays on the first render.
 - A gesture is never the only way: keyboard and screen reader get their own.
 - An existing component is extended before a new one is added.
+
+## Motion Levels (proposed, not built)
+
+How much moves should be adjustable, for the whole app and per component, with
+the same steps everywhere:
+
+| Level | Meaning |
+|-------|---------|
+| `none` | States change at once |
+| `light` | Fades and colours only, nothing travels |
+| `enhanced` | Today's behaviour, the default |
+| `max` | Longer ways, more stagger, the showy variants |
+
+- Four steps rather than `none / default / max`: `light` is the step an admin
+  frontend with much data needs, and a value called `default` turns ambiguous
+  once an app sets its own default.
+- The app sets its level once, a `motion` prop overrides it where it makes
+  sense. Components without motion do not get the prop.
+- `prefers-reduced-motion` always wins and caps the level at `light`.
+- What informs stays at every level, such as the fill of `BaseKitHoldButton` or
+  the bar of `BaseKitProgressButton`.
+- `variant` (`mask`, `roll`, `settle`) says what kind of motion, the level says
+  how much. Both stay separate.
 
 ## Sources
 
@@ -49,3 +72,4 @@ everyday UI, shorter exits) apply to all components.
 | Date | Change |
 |------|--------|
 | 2026-12-23 | Initial concept |
+| 2026-12-23 | Remaining candidates built, motion levels proposed |

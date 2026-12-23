@@ -98,7 +98,7 @@ function choose(item: BaseKitRecordOption): void {
       {{ labels.select }}
     </UButton>
 
-    <UModal v-model:open="open" :title="title ?? labels.select">
+    <UModal v-model:open="open" :title="title ?? labels.select" :ui="{ overlay: 'basekit-stage' }">
       <template #body>
         <div class="space-y-3">
           <UInput

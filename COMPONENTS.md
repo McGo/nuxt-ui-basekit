@@ -8,8 +8,8 @@ Each file carries its own reasoning in the header comment: what it does, when
 it is the right choice, and when it is not. What follows is the short version.
 
 - [Structure](#structure) — [BaseKitPageBar](#basekitpagebar) · [BaseKitTabs](#basekittabs) · [BaseKitSectionTabs](#basekitsectiontabs) · [BaseKitSettingRow](#basekitsettingrow) · [BaseKitFormSection](#basekitformsection) · [BaseKitResizeHandle](#basekitresizehandle) · [BaseKitEmptyState](#basekitemptystate) · [BaseKitChoiceCard](#basekitchoicecard) · [BaseKitPending](#basekitpending) · [BaseKitNextStep](#basekitnextstep) · [BaseKitDigest](#basekitdigest) · [BaseKitReveal](#basekitreveal)
-- [Cards](#cards) — [BaseKitCard](#basekitcard) · [BaseKitRecordCard](#basekitrecordcard) · [BaseKitFoldCard](#basekitfoldcard)
-- [Motion](#motion) — [BaseKitFlow](#basekitflow) · [BaseKitSwap](#basekitswap) · [BaseKitNumber](#basekitnumber) · [BaseKitDoneMark](#basekitdonemark) · [BaseKitIconSwap](#basekiticonswap) · [BaseKitActionButton](#basekitactionbutton) · [BaseKitHoldButton](#basekitholdbutton) · [BaseKitThemeToggle](#basekitthemetoggle)
+- [Cards](#cards) — [BaseKitCard](#basekitcard) · [BaseKitRecordCard](#basekitrecordcard) · [BaseKitFoldCard](#basekitfoldcard) · [BaseKitExpandCard](#basekitexpandcard)
+- [Motion](#motion) — [BaseKitFlow](#basekitflow) · [BaseKitSwap](#basekitswap) · [BaseKitNumber](#basekitnumber) · [BaseKitDoneMark](#basekitdonemark) · [BaseKitIconSwap](#basekiticonswap) · [BaseKitActionButton](#basekitactionbutton) · [BaseKitHoldButton](#basekitholdbutton) · [BaseKitThemeToggle](#basekitthemetoggle) · [BaseKitProgressButton](#basekitprogressbutton) · [BaseKitSearchExpand](#basekitsearchexpand) · [BaseKitAvatarStack](#basekitavatarstack) · [BaseKitRubberBand](#basekitrubberband)
 - [Lists](#lists) — [BaseKitDataTable](#basekitdatatable) · [BaseKitSortable](#basekitsortable) · [BaseKitSwipeRow](#basekitswiperow) · [BaseKitStatTile](#basekitstattile) · [BaseKitCheckButton](#basekitcheckbutton) · [BaseKitStrike](#basekitstrike) · [BaseKitCollapse](#basekitcollapse)
 - [Pickers](#pickers) — [BaseKitRecordPicker](#basekitrecordpicker) · [BaseKitIconPicker](#basekiticonpicker) · [BaseKitFileUpload](#basekitfileupload)
 - [Navigation](#navigation) — [BaseKitBackLink](#basekitbacklink) · [BaseKitViewLink](#basekitviewlink) · [BaseKitScopeBreadcrumb](#basekitscopebreadcrumb) · [BaseKitTabBar](#basekittabbar) · [BaseKitPullToRefresh](#basekitpulltorefresh)
@@ -343,6 +343,12 @@ page, not for rows.
 <BaseKitReveal :index="1"><section>…</section></BaseKitReveal>
 ```
 
+`variant="mask"` uncovers the block from its lower edge instead, for a picture
+or a chart.
+
+`variant="settle"` lets the parts of a card arrive a touch after the card itself.
+Meant for one or two cards that appear on an action.
+
 The matching page change comes with the stylesheet:
 
 ```ts
@@ -416,6 +422,26 @@ folding. The content stays mounted and is inert while folded.
 <BaseKitFoldCard v-model:open="open" title="Rights" summary="3 of 40">…</BaseKitFoldCard>
 ```
 
+### BaseKitExpandCard
+
+A card that grows into its own large view and shrinks back to its place. Let
+the large view begin with what the card shows, in the same spot, so that only
+the rest seems to be added. It is a `UModal` underneath: the focus stays inside
+and returns to the card, Escape closes. The `card` slot is rendered twice
+during the movement, so it must not contain ids.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/media/BaseKitExpandCard-dark.png">
+  <img alt="BaseKitExpandCard" src="docs/media/BaseKitExpandCard-light.png">
+</picture>
+
+```vue
+<BaseKitExpandCard title="Project brief">
+  <template #card><div class="p-5"><h3>Project brief</h3></div></template>
+  <div class="p-5"><h3>Project brief</h3> …</div>
+</BaseKitExpandCard>
+```
+
 ---
 
 ## Motion
@@ -432,6 +458,14 @@ Everything here shares `--basekit-ease`, `--basekit-motion` and
 | One icon turns into another | `BaseKitIconSwap` |
 | A button did its work | `BaseKitActionButton` |
 | Something must not happen by accident | `BaseKitHoldButton` |
+| A card becomes its large view | `BaseKitExpandCard` |
+| The surface answers before the server | `useOptimistic()` |
+| An upload or export runs for a while | `BaseKitProgressButton` |
+| Search is the exception and room is short | `BaseKitSearchExpand` |
+| Several people, names on demand | `BaseKitAvatarStack` |
+| A scroll area gives way at its ends | `BaseKitRubberBand` |
+| The contents of a card arrive after the card | `BaseKitReveal variant="settle"` |
+| Something goes to another place on the page | `flyTo()` |
 | Light turns to dark | `BaseKitThemeToggle` |
 | Data arrives where a skeleton stood | `BaseKitPending` with `skeleton` |
 | A number changes | `BaseKitNumber` |
@@ -469,6 +503,26 @@ get the final value only. `format` replaces the number format.
 
 ```vue
 <BaseKitNumber :value="total" /> tasks
+```
+
+`variant="roll"` turns the digits like an odometer, only those that change. For
+a single large figure; in a sentence or a table the default is enough.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/media/BaseKitNumber-roll-dark.png">
+  <img alt="BaseKitNumber-roll" src="docs/media/BaseKitNumber-roll-light.png">
+</picture>
+
+### useOptimistic()
+
+Shows the new value at once and lets the server catch up. When the request
+fails, the surface goes back and the error reaches the caller. `commit` should
+return the promise of the request and the reload after it.
+
+```ts
+const { value: liked, set: setLiked } = useOptimistic(() => props.post.liked)
+
+setLiked(!liked.value, () => like(props.post)).catch(showError)
 ```
 
 ### BaseKitDoneMark
@@ -560,6 +614,88 @@ const dark = computed({
 </picture>
 
 ---
+
+### BaseKitProgressButton
+
+A button that turns into the progress of what it started, and then into the way
+to the result. `action` gets a function that takes the percentage. Without
+`done-label` the first button comes back at the end; a rejection brings it back
+as well and goes on to Vue's error handler, `false` does so quietly.
+
+For an answer within a second or two use `BaseKitActionButton`.
+
+```vue
+<BaseKitProgressButton
+  label="Upload" icon="i-lucide-arrow-up" done-label="Open file"
+  :action="report => upload(file, { onProgress: e => report(e.loaded / e.total * 100) })"
+  @open="show(file)"
+/>
+```
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/media/BaseKitProgressButton-dark.png">
+  <img alt="BaseKitProgressButton" src="docs/media/BaseKitProgressButton-light.png">
+</picture>
+
+### BaseKitSearchExpand
+
+A magnifier that widens into a search field. Left empty it closes, with text in
+it it stays open. Escape first clears, then closes. The open width is
+`--basekit-search-width`, 16 rem by default.
+
+Where people search all the time, keep the field in the open.
+
+```vue
+<BaseKitSearchExpand v-model="query" placeholder="Search pages" />
+```
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/media/BaseKitSearchExpand-dark.png">
+  <img alt="BaseKitSearchExpand" src="docs/media/BaseKitSearchExpand-light.png">
+</picture>
+
+### BaseKitAvatarStack
+
+Faces in a pile that fans out under the pointer. The room for that is reserved,
+so nothing beside it moves. Beyond `max` (5) the rest becomes a number. On touch
+devices the pile stays a pile.
+
+```vue
+<BaseKitAvatarStack :items="members.map(m => ({ key: m.id, name: m.name, src: m.photo }))" label="Members" />
+```
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/media/BaseKitAvatarStack-dark.png">
+  <img alt="BaseKitAvatarStack" src="docs/media/BaseKitAvatarStack-light.png">
+</picture>
+
+### BaseKitRubberBand
+
+A scroll area that gives way at its ends and springs back, with touch, trackpad
+and wheel. Safari does this by itself, there the component keeps out of it. It
+is the scroll container and needs a height. Together with
+`BaseKitPullToRefresh` set `edges="end"`.
+
+```vue
+<BaseKitRubberBand class="h-80">…</BaseKitRubberBand>
+```
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/media/BaseKitRubberBand-dark.png">
+  <img alt="BaseKitRubberBand" src="docs/media/BaseKitRubberBand-light.png">
+</picture>
+
+### flyTo()
+
+Lets a copy of an element fly to another one in an arc and resolves on arrival.
+Under reduced motion it resolves at once.
+
+```ts
+import { flyTo } from 'nuxt-ui-basekit/app/utils/fly-to'
+
+await flyTo(picture, cartButton)
+cart.count++
+```
 
 ## Lists
 
@@ -920,7 +1056,9 @@ settles. Without touch input it is inert.
 
 A themed replacement for `window.confirm`, driven by the `basekit:confirm`
 store. Mount exactly one instance per layout — it answers every question.
-Destructive actions get a red confirm button; closing without a click (Escape,
+The page behind it is dimmed and out of focus (`--basekit-stage`,
+`--basekit-stage-blur`); other modals get the same ground with
+`:ui="{ overlay: 'basekit-stage' }"`. Destructive actions get a red confirm button; closing without a click (Escape,
 backdrop) counts as cancel.
 
 <picture>

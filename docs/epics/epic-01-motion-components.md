@@ -30,24 +30,58 @@ Every ticket includes a sample in the playground, tests and an entry in
 ### [E-01.06] BaseKitThemeToggle and inkWipe() — "Dark-mode wipe"
 - [x] Spreads from the button, plain change without View Transitions or under reduced motion
 
-## Open
-
 ### [E-01.07] BaseKitExpandCard — "Expand the same element"
-- [ ] The card itself grows into the large view and shrinks back to its place
-- [ ] Focus moves in and returns, Escape closes
+- [x] The card itself grows into the large view and shrinks back to its place
+- [x] Focus moves in and returns, Escape closes
 
 ### [E-01.08] Backdrop of the dialogs — "Stage the focus"
-- [ ] Background of `ConfirmModal` and `RecordPicker` is dimmed and blurred
+- [x] Background of `ConfirmModal` and `RecordPicker` is dimmed and blurred
 
 ### [E-01.09] Mask variant of BaseKitReveal — "Reveal with masks"
-- [ ] An image is uncovered from one edge
+- [x] An image is uncovered from one edge
 
 ### [E-01.10] useOptimistic() — "Doherty threshold"
-- [ ] The surface answers at once and goes back when the request fails
+- [x] The surface answers at once and goes back when the request fails
 
 ### [E-01.11] Rolling digits for BaseKitNumber — "Number odometer"
-- [ ] Only digits that change roll, screen readers get the final value
+- [x] Only digits that change roll, screen readers get the final value
 
-### [E-01.12] Further candidates, not decided
-- Button to progress, Search expand, Avatar fan-out, Rubber band
-- Follow-through (contents settle after the card), Move in arcs (an item flies to its target)
+### [E-01.12] BaseKitProgressButton — "Button to progress"
+- [x] Same place and height throughout, the focus stays
+- [x] Works without a percentage; failure and cancelling bring the button back
+
+### [E-01.13] BaseKitSearchExpand — "Search expand"
+- [x] Takes the focus on opening, returns it on Escape, stays open with text in it
+
+### [E-01.14] BaseKitAvatarStack — "Avatar fan-out"
+- [x] Nothing beside it moves, all names readable for screen readers
+
+### [E-01.15] BaseKitRubberBand — "Rubber band past the edge"
+- [x] Gives way at both ends with touch and wheel, leaves Safari alone
+- [ ] Tried on a real Android phone
+
+### [E-01.16] Settle variant of BaseKitReveal — "Follow-through"
+- [x] The parts of a card arrive after the card
+
+### [E-01.17] flyTo() — "Move in arcs"
+- [x] Resolves on arrival, clears its copy away, instant under reduced motion
+
+## Open
+
+### [E-01.18] Bring existing components up to the same standard, not decided
+Changes what existing projects see, therefore separate.
+- [ ] `BaseKitTabs`: the underline glides to the active tab
+- [ ] `BaseKitPageBar`: confirmation in the button, the message fades in
+- [ ] `BaseKitPullToRefresh`: rubber resistance, `BaseKitIconSwap`, reduced motion
+- [ ] `BaseKitFileUpload`: calm drag state without flicker, progress
+- [ ] `BaseKitChartMeter`, `BaseKitChartBars`: bars move to a new value
+- [ ] `BaseKitStatTile`: value through `BaseKitNumber`
+- [ ] `BaseKitCheckButton`: pop without overshoot
+- [ ] `BaseKitChoiceCard`: button turns into the badge
+- [ ] `BaseKitCollapse`, `BaseKitStrike`: curve from the token
+
+### [E-01.19] Motion levels, not decided
+See "Motion Levels" in the concept.
+- [ ] `none`, `light`, `enhanced`, `max` for the app and per component
+- [ ] `enhanced` looks exactly like today
+- [ ] The gallery has a switch to compare the levels

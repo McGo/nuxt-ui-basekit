@@ -30,7 +30,7 @@ const open = computed({
   <UModal
     :open="open"
     :title="opts.title ?? labels.confirmTitle"
-    :ui="{ content: 'max-w-md' }"
+    :ui="{ overlay: 'basekit-stage', content: 'max-w-md' }"
     @update:open="open = $event"
   >
     <template #body>

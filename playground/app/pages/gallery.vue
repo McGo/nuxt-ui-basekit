@@ -11,7 +11,9 @@ import Samples from './index.vue'
 
 const NEW = [
   'BaseKitActionButton', 'BaseKitIconSwap', 'BaseKitHoldButton', 'BaseKitSwipeRow',
-  'BaseKitThemeToggle', 'BaseKitPending-skeleton',
+  'BaseKitThemeToggle', 'BaseKitPending-skeleton', 'BaseKitExpandCard', 'BaseKitNumber-roll',
+  'BaseKitReveal-mask', 'useOptimistic', 'BaseKitReveal-settle', 'BaseKitProgressButton',
+  'BaseKitSearchExpand', 'BaseKitAvatarStack', 'BaseKitRubberBand', 'flyTo',
 ]
 
 const names = ref<string[]>([])
@@ -95,6 +97,7 @@ watch([search, onlyNew], () => {
 .gallery [data-title]::before {
   display: block;
   flex: 0 0 100%;
+  grid-column: 1 / -1;
   margin-bottom: 1rem;
   color: var(--ui-text-muted);
   font-size: 0.8125rem;

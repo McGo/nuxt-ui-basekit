@@ -11,6 +11,7 @@
  * component is for. A table full of `foo` and `bar` explains nothing to
  * anybody.
  */
+import { flyTo } from 'nuxt-ui-basekit/app/utils/fly-to'
 import type { BaseKitDataColumn } from 'nuxt-ui-basekit/app/components/BaseKitDataTable.vue'
 
 const foldOpen = ref(true)
@@ -34,6 +35,37 @@ const dark = computed({
   get: () => colorMode.value === 'dark',
   set: (on) => { colorMode.preference = on ? 'dark' : 'light' },
 })
+const total = ref(1248)
+const revealed = ref(0)
+const settled = ref(0)
+const query = ref('')
+const crewFaces = ['Anna Berg', 'Ben Olsen', 'Carla Ruiz', 'Deniz Kaya', 'Emil Holm', 'Frida Lund', 'Gero Voss'].map(name => ({ key: name, name }))
+async function fakeUpload(report: (percent: number) => void): Promise<void> {
+  await wait(500)
+  for (const p of [8, 21, 38, 52, 70, 86, 97]) { report(p); await wait(280) }
+}
+const parcel = useTemplateRef<HTMLElement>('parcel')
+const cart = useTemplateRef<HTMLElement>('cart')
+const inCart = ref(0)
+async function toCart(): Promise<void> {
+  await flyTo(parcel.value!, cart.value!)
+  inCart.value++
+}
+// The server that sometimes says no
+const post = ref({ liked: false, likes: 128 })
+const failing = ref(false)
+const { value: liked, set: setLiked } = useOptimistic(() => post.value.liked)
+const likes = computed(() => post.value.likes + Number(liked.value) - Number(post.value.liked))
+async function sendLike(next: boolean): Promise<void> {
+  await wait(1200)
+  if (failing.value) throw new Error('offline')
+  post.value = { liked: next, likes: post.value.likes + (next ? 1 : -1) }
+}
+const toast = useToast()
+function toggleLike(): void {
+  const next = !liked.value
+  setLiked(next, () => sendLike(next)).catch(() => toast.add({ title: 'That did not go through', color: 'error' }))
+}
 const milk = ref(false)
 const folded = ref(true)
 const paneWidth = ref(260)
@@ -312,6 +344,77 @@ async function askSomething(): Promise<void> {
           </BaseKitSwipeRow>
         </li>
       </BaseKitFlow>
+    </div>
+
+    <div data-shot="BaseKitExpandCard" class="shot grid grid-cols-2 gap-4">
+      <BaseKitExpandCard v-for="brief in [{ t: 'Project brief', c: 'from-orange-300 to-orange-600' }, { t: 'Venue', c: 'from-sky-300 to-indigo-600' }]" :key="brief.t" :title="brief.t">
+        <template #card>
+          <div class="p-5"><h3 class="font-semibold text-highlighted">{{ brief.t }}</h3><p class="mt-1 text-sm text-muted">Goal, audience and dates.</p></div>
+        </template>
+        <div class="p-5">
+          <h3 class="font-semibold text-highlighted">{{ brief.t }}</h3>
+          <p class="mt-1 text-sm text-muted">Goal, audience and dates.</p>
+          <div class="my-4 h-44 rounded-md bg-linear-to-br" :class="brief.c" />
+          <p class="text-sm text-muted">The spring edition opens in March. Three rooms, one evening, about two hundred guests. Print goes out in the first week of February.</p>
+        </div>
+      </BaseKitExpandCard>
+    </div>
+
+    <div data-shot="BaseKitNumber-roll" class="shot flex items-center gap-4">
+      <span class="text-4xl font-semibold"><BaseKitNumber variant="roll" :value="total" /></span>
+      <UButton size="sm" color="neutral" variant="outline" @click="total = total > 9000 ? 987 : total * 2 + 409">Next</UButton>
+    </div>
+
+    <div data-shot="BaseKitReveal-mask" class="shot space-y-3">
+      <UButton size="sm" color="neutral" variant="outline" @click="revealed++">Again</UButton>
+      <BaseKitReveal :key="revealed" variant="mask" class="max-w-sm"><div class="h-40 rounded-md bg-linear-to-br from-orange-300 to-orange-600" /></BaseKitReveal>
+    </div>
+
+    <div data-shot="BaseKitReveal-settle" class="shot space-y-3">
+      <UButton size="sm" color="neutral" variant="outline" @click="settled++">Again</UButton>
+      <BaseKitReveal :key="settled" variant="settle" class="max-w-64">
+        <div class="rounded-lg border border-default p-3">
+          <div class="h-24 rounded-md bg-linear-to-br from-orange-300 to-orange-600" />
+          <p class="mt-3 text-sm font-medium">Vanilla whey</p>
+          <p class="mt-1 text-sm text-muted">One bag, 900 g, ships tomorrow.</p>
+        </div>
+      </BaseKitReveal>
+    </div>
+
+    <div data-shot="BaseKitProgressButton" class="shot">
+      <BaseKitProgressButton label="Upload" icon="i-lucide-arrow-up" done-label="Open file" :action="fakeUpload" @open="toast.add({ title: 'Here the file would open' })" />
+    </div>
+
+    <div data-shot="BaseKitSearchExpand" class="shot flex items-center gap-3">
+      <BaseKitSearchExpand v-model="query" placeholder="Search pages" />
+      <span class="text-sm text-muted">{{ query ? `Looking for “${query}”` : 'What stands beside it moves along.' }}</span>
+    </div>
+
+    <div data-shot="BaseKitAvatarStack" class="shot flex items-center gap-3">
+      <BaseKitAvatarStack :items="crewFaces" label="Members" />
+      <span class="text-sm text-muted">Seven people</span>
+    </div>
+
+    <div data-shot="BaseKitRubberBand" class="shot">
+      <BaseKitRubberBand class="h-44 max-w-sm rounded-lg border border-default bg-elevated/50">
+        <ul class="space-y-2 p-2"><li v-for="n in 8" :key="n" class="rounded-md bg-default px-3 py-2.5 text-sm">Entry {{ n }}</li></ul>
+      </BaseKitRubberBand>
+    </div>
+
+    <div data-shot="flyTo" class="shot flex items-end justify-between">
+      <div class="flex items-center gap-3">
+        <div ref="parcel" class="size-12 rounded-lg bg-linear-to-br from-orange-300 to-orange-600" />
+        <UButton size="sm" color="neutral" variant="outline" @click="toCart">Add to cart</UButton>
+      </div>
+      <div ref="cart" class="mb-16 flex items-center gap-2 rounded-lg border border-default px-3 py-2 text-sm"><UIcon name="i-lucide-shopping-cart" class="size-5" /><BaseKitNumber :value="inCart" /></div>
+    </div>
+
+    <div data-shot="useOptimistic" class="shot flex items-center gap-4">
+      <UButton color="neutral" variant="outline" :aria-pressed="liked" aria-label="Like" @click="toggleLike">
+        <BaseKitIconSwap :name="liked ? 'i-lucide-heart-pulse' : 'i-lucide-heart'" :class="{ 'text-error': liked }" />
+        <span class="tabular-nums">{{ likes }}</span>
+      </UButton>
+      <USwitch v-model="failing" label="Server says no" />
     </div>
 
     <div data-shot="BaseKitCheckButton" class="shot flex items-center gap-2">

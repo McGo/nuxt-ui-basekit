@@ -162,3 +162,23 @@
 .basekit-wipe *::after {
   transition: none !important;
 }
+
+/* The ground behind a dialog steps back: darker and out of focus. For a
+ * `UModal` of the application: `:ui="{ overlay: 'basekit-stage' }"`. */
+:root {
+  --basekit-stage: rgb(2 6 24 / 40%);
+  --basekit-stage-blur: 6px;
+}
+.dark {
+  --basekit-stage: rgb(0 0 0 / 60%);
+}
+.basekit-stage {
+  background: var(--basekit-stage);
+  -webkit-backdrop-filter: blur(var(--basekit-stage-blur));
+  backdrop-filter: blur(var(--basekit-stage-blur));
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --basekit-stage-blur: 0px;
+  }
+}
