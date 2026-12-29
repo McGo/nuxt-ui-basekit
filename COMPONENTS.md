@@ -79,7 +79,8 @@ that the hash is applied `onMounted` on purpose: the server never sees it, so
 a differing first render would be a hydration mismatch.
 
 The line glides to the chosen tab and the content fades in, except for the tab
-the page opens with.
+the page opens with. Tabs that do not fit into one line move into a menu, see
+[BaseKitTabRow](#basekittabrow).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/media/BaseKitTabs-dark.png">
@@ -94,6 +95,34 @@ the page opens with.
   <template #general>…</template>
   <template #access>…</template>
 </BaseKitTabs>
+```
+
+### BaseKitTabRow
+
+A row of tabs that never scrolls and never wraps. It measures itself; what does
+not fit goes into a menu at the end. The order never changes: when the active
+tab sits in the menu, the button takes its name and the line under it. There is
+no breakpoint, the width of the row decides, and in a very narrow one only the
+button is left. `BaseKitTabs` and `BaseKitSectionTabs` draw their rows with it.
+
+If every item has a `to`, the row is a navigation with real links, and without
+`active` the longest match on the current path is the active one. Otherwise it is
+a tablist that reports `select`. Left and right walk through all tabs, also
+those in the menu.
+
+The button says `labels.more`. Colours: `--basekit-tab-active` for the name,
+`--basekit-tab-line` for the line.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/media/BaseKitTabRow-dark.png">
+  <img alt="BaseKitTabRow" src="docs/media/BaseKitTabRow-light.png">
+</picture>
+
+```vue
+<BaseKitTabRow label="Hosting" :items="[
+  { key: 'sites', label: 'Websites', icon: 'i-lucide-globe', to: '/hosting/sites' },
+  { key: 'servers', label: 'Servers', icon: 'i-lucide-server', to: '/hosting/servers', badge: 2 },
+]" />
 ```
 
 ### BaseKitSectionTabs
@@ -111,9 +140,10 @@ the current path, and the default slot holds `<NuxtPage />`. A section with a
 single sub-section shows no second row.
 
 `legacy` rewrites a former query parameter once on mount — after regrouping
-tabs, `?tab=time` from an old link becomes `?section=work&sub=time`. On phones
-the section row turns into a select. The bar comes unframed; `bar-class`
-frames it and the `bar-top` slot puts an accent line or hint on top.
+tabs, `?tab=time` from an old link becomes `?section=work&sub=time`. What does
+not fit into a row moves into its menu. The bar comes unframed; `bar-class`
+frames it and the `bar-top` slot puts an accent line or hint on top. With a line
+instead of a frame, `--basekit-section-tabs-inset: 0rem` aligns both rows.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/media/BaseKitSectionTabs-dark.png">

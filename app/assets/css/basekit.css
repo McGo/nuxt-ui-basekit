@@ -29,6 +29,9 @@
   /* BaseKitCheckButton: the fill once ticked, and the tick on it. */
   --basekit-check: var(--ui-success, #16a34a);
   --basekit-check-text: #ffffff;
+  /* BaseKitTabRow: the name of the active tab and the line under it. */
+  --basekit-tab-active: var(--ui-color-primary-700, #1d4ed8);
+  --basekit-tab-line: var(--ui-primary, #2563eb);
 }
 
 .dark {
@@ -38,6 +41,7 @@
   --basekit-border-strong: #374151;
   --basekit-text: #e5e7eb;
   --basekit-text-muted: #9ca3af;
+  --basekit-tab-active: var(--ui-color-primary-300, #93c5fd);
 }
 
 /* --------------------------------------------------------------------------

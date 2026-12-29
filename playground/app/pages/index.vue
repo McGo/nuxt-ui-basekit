@@ -142,6 +142,19 @@ const sections = [
   { key: 'finance', label: 'Finance', icon: 'i-lucide-receipt', children: [{ key: 'invoices', label: 'Invoices' }, { key: 'costs', label: 'Costs' }] },
 ]
 
+// BaseKitTabRow: more areas than fit, at three widths.
+const area = ref('people')
+const areas = [
+  { key: 'trips', label: 'Trips and dates', icon: 'i-lucide-plane' },
+  { key: 'projects', label: 'Projects', icon: 'i-lucide-hammer', badge: 3 },
+  { key: 'people', label: 'People', icon: 'i-lucide-users' },
+  { key: 'contracts', label: 'Contracts', icon: 'i-lucide-file-text' },
+  { key: 'products', label: 'Products', icon: 'i-lucide-package' },
+  { key: 'letters', label: 'Correspondence', icon: 'i-lucide-mail-open', badge: 12 },
+  { key: 'sponsors', label: 'Sponsors', icon: 'i-lucide-handshake' },
+  { key: 'partners', label: 'Partners', icon: 'i-lucide-building-2' },
+]
+
 // The section tabs read the address. Open a section with sub-sections, so the
 // screenshot shows both rows.
 const route = useRoute()
@@ -468,6 +481,10 @@ async function askSomething(): Promise<void> {
           </p>
         </template>
       </BaseKitTabs>
+    </div>
+
+    <div data-shot="BaseKitTabRow" class="shot space-y-6">
+      <BaseKitTabRow v-for="width in ['100%', '34rem', '12rem']" :key="width" :style="{ width }" :items="areas" :active="area" @select="area = $event" />
     </div>
 
     <div data-shot="BaseKitSectionTabs" class="shot">

@@ -3,24 +3,7 @@ import { mount } from '@vue/test-utils'
 import { useRoute, useRouter } from '#imports'
 import BaseKitSectionTabs from '../app/components/BaseKitSectionTabs.vue'
 
-// Nuxt UI as thin stand-ins: the links and options end up as data attributes,
-// so the cases can read what the component hands over.
-const stubs = {
-  UNavigationMenu: {
-    props: ['items'],
-    template: `<nav><a v-for="i in items" :key="i.label" :data-test="i['data-test']"
-      :data-active="i.active ? '' : undefined" :data-to="JSON.stringify(i.to)"
-      :data-badge="i.badge">{{ i.label }}</a></nav>`,
-  },
-  USelect: { props: ['items', 'modelValue'], template: '<select :data-value="modelValue" />' },
-  UTabs: {
-    props: ['items', 'modelValue'],
-    emits: ['update:modelValue'],
-    template: `<div data-test="sub-tabs" :data-value="modelValue">
-      <button v-for="i in items" :key="i.value" :data-test="'sub-' + i.value"
-        @click="$emit('update:modelValue', i.value)">{{ i.label }}</button></div>`,
-  },
-}
+const stubs = { UIcon: { template: '<i />' }, UDropdownMenu: { template: '<div><slot /></div>' } }
 
 const items = [
   { key: 'overview', label: 'Overview', icon: 'i-lucide-layout-dashboard', children: [{ key: 'overview', label: 'Overview', to: '/c/1/projects' }] },
@@ -123,10 +106,17 @@ describe('BaseKitSectionTabs', () => {
     expect(render({ mode: 'route' }).find('[data-test="content"]').text()).toBe('finance/invoices')
   })
 
+  it('in route mode links the sub-sections', () => {
+    route({ path: '/c/1/time' })
+    const sub = render({ mode: 'route' }).find('[data-test="sub-tasks"]')
+    expect(sub.element.tagName).toBe('A')
+    expect(sub.attributes('href')).toBe('/c/1/tasks')
+  })
+
   it('passes a real count as badge and hides zero', () => {
     route({})
     const w = render()
-    expect(w.find('[data-test="section-finance"]').attributes('data-badge')).toBe('3')
-    expect(w.find('[data-test="section-work"]').attributes('data-badge')).toBeUndefined()
+    expect(w.find('[data-test="section-finance"] .basekit-tab-row-badge').text()).toBe('3')
+    expect(w.find('[data-test="section-work"] .basekit-tab-row-badge').exists()).toBe(false)
   })
 })

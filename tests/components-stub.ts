@@ -12,6 +12,6 @@ export const NuxtLink = defineComponent({
   name: 'NuxtLink',
   props: { to: { type: [String, Object], default: undefined } },
   setup(props, { slots }) {
-    return () => h('a', { href: typeof props.to === 'string' ? props.to : undefined }, slots.default?.())
+    return () => h('a', { 'href': typeof props.to === 'string' ? props.to : undefined, 'data-to': JSON.stringify(props.to) }, slots.default?.())
   },
 })

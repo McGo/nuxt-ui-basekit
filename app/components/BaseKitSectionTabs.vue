@@ -2,6 +2,8 @@
 import { computed, onMounted } from 'vue'
 import { useRoute, useRouter } from '#imports'
 import { useBaseKitLabels } from '../composables/useBaseKit'
+import { matchPath } from '../utils/tab-row'
+import BaseKitTabRow from './BaseKitTabRow.vue'
 
 /**
  * Sections and sub-sections of one record — a customer, a project, anything
@@ -14,7 +16,7 @@ import { useBaseKitLabels } from '../composables/useBaseKit'
  *     … content of Work & time › Time …
  *
  * Two levels, because a record with fifteen tabs in one row does not fit on a
- * laptop and hides the last five behind a scrollbar nobody sees. The sections
+ * laptop and hides the last five. The sections
  * stay few and always in the same order; a section with more than one thing
  * in it gets a second, quieter row. A section with a single sub-section shows
  * no second row — one tab to choose from is not a choice.
@@ -35,11 +37,13 @@ import { useBaseKitLabels } from '../composables/useBaseKit'
  * into `?section=work&sub=time`. Links in mails, chat messages and bookmarks
  * keep working after the tabs were regrouped.
  *
- * On phones the section row becomes a select — a row of ten does not fit,
- * and a select at least says what exists. The breakpoint is `lg`.
+ * Neither row scrolls or wraps: what does not fit moves into a menu at the end
+ * (`BaseKitTabRow`). On a phone that leaves a section or two and the menu.
  *
  * Styling: the bar is plain; the caller frames it. The slot `bar-top` sits
- * inside the bar above the links — room for an accent line or a hint.
+ * inside the bar above the links — room for an accent line or a hint. The
+ * links keep half a rem from the edge, for a bar with a frame; with a line only,
+ * `--basekit-section-tabs-inset: 0rem` aligns them with the row below.
  */
 export interface BaseKitSubSection {
   key: string
@@ -82,16 +86,8 @@ const labels = useBaseKitLabels()
 // --- Active section and sub-section ---------------------------------------
 
 function fromPath(): { section?: BaseKitSection, sub?: string } {
-  const path = String(route.path ?? '')
-  let best: { section: BaseKitSection, sub: string, length: number } | null = null
-  for (const s of props.items) {
-    for (const c of s.children) {
-      if (!c.to) continue
-      const hit = path === c.to || path.startsWith(c.to.endsWith('/') ? c.to : `${c.to}/`)
-      if (hit && (!best || c.to.length > best.length)) best = { section: s, sub: c.key, length: c.to.length }
-    }
-  }
-  return best ? { section: best.section, sub: best.sub } : {}
+  const all = props.items.flatMap(section => section.children.map(c => ({ section, sub: c.key, to: c.to })))
+  return matchPath(String(route.path ?? ''), all) ?? {}
 }
 
 const activeSection = computed<BaseKitSection | undefined>(() => {
@@ -133,84 +129,57 @@ function sectionTarget(s: BaseKitSection) {
   return { path: route.path, query: { [props.queryKeys.section]: s.key } }
 }
 
-function subTarget(s: BaseKitSection, key: string) {
-  if (props.mode === 'route') return s.children.find(c => c.key === key)?.to ?? ''
-  return { path: route.path, query: { [props.queryKeys.section]: s.key, [props.queryKeys.sub]: key } }
-}
-
-function showsBadge(badge: string | number | null | undefined): boolean {
-  return badge !== undefined && badge !== null && badge !== '' && badge !== 0
-}
-
-const sectionLinks = computed(() => props.items.map(s => ({
+const sectionTabs = computed(() => props.items.map(s => ({
+  key: s.key,
   label: s.label,
   icon: s.icon,
+  badge: s.badge,
   to: sectionTarget(s),
-  active: s.key === activeSection.value?.key,
-  badge: showsBadge(s.badge) ? String(s.badge) : undefined,
-  'data-test': `section-${s.key}`,
 })))
 
-const sectionChoice = computed({
-  get: () => activeSection.value?.key,
-  set: (key?: string) => {
-    const s = props.items.find(x => x.key === key)
-    if (s) router.push(sectionTarget(s))
-  },
-})
-
-const subItems = computed(() => {
+/** Real links in `mode="route"`; in the query a choice replaces the entry in the history. */
+const subTabs = computed(() => {
   const s = activeSection.value
   if (!s || s.children.length < 2) return []
   return s.children.map(c => ({
+    key: c.key,
     label: c.label,
-    value: c.key,
-    badge: showsBadge(c.badge) ? String(c.badge) : undefined,
+    badge: c.badge,
+    ...(props.mode === 'route' ? { to: c.to } : {}),
   }))
 })
 
-const subChoice = computed({
-  get: () => activeSub.value,
-  set: (key?: string) => {
-    const s = activeSection.value
-    if (s && key) router.replace(subTarget(s, key))
-  },
-})
+function chooseSub(key: string) {
+  const s = activeSection.value
+  if (s) router.replace({ path: route.path, query: { [props.queryKeys.section]: s.key, [props.queryKeys.sub]: key } })
+}
 </script>
 
 <template>
   <div class="basekit-section-tabs" data-test="section-tabs">
     <div class="basekit-section-tabs-bar" :class="barClass">
       <slot name="bar-top" />
-      <UNavigationMenu
-        :items="sectionLinks"
-        highlight
-        class="max-lg:hidden px-2 overflow-x-auto"
-        :aria-label="labels.sections"
-        :ui="{ link: 'px-2.5 py-2.5' }"
+      <BaseKitTabRow
+        class="basekit-section-tabs-row"
+        :items="sectionTabs"
+        :active="activeSection?.key"
+        :label="labels.sections"
+        :bordered="false"
+        test-prefix="section"
         data-test="section-links"
       />
-      <div class="lg:hidden p-2">
-        <USelect
-          v-model="sectionChoice"
-          class="w-full"
-          :icon="activeSection?.icon"
-          :aria-label="labels.sections"
-          :items="items.map(s => ({ label: s.label, value: s.key, icon: s.icon }))"
-          data-test="section-select"
-        />
-      </div>
     </div>
 
-    <UTabs
-      v-if="subItems.length"
-      v-model="subChoice"
-      :items="subItems"
-      :content="false"
-      variant="link"
+    <BaseKitTabRow
+      v-if="subTabs.length"
+      :key="activeSection?.key"
+      :items="subTabs"
+      :active="activeSub"
+      :label="activeSection?.label"
       size="sm"
-      :ui="{ list: 'overflow-x-auto', trigger: 'shrink-0' }"
+      test-prefix="sub"
       data-test="sub-tabs"
+      @select="chooseSub"
     />
 
     <slot :section="activeSection?.key" :sub="activeSub" />
@@ -223,6 +192,10 @@ const subChoice = computed({
     display: flex;
     flex-direction: column;
     gap: 1rem;
+  }
+
+  .basekit-section-tabs-row {
+    padding-inline: var(--basekit-section-tabs-inset, 0.5rem);
   }
 }
 </style>

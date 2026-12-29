@@ -114,6 +114,8 @@ export interface BaseKitLabels {
   uncheck: string
   /** Accessible name of the section row in `BaseKitSectionTabs`. */
   sections: string
+  /** `BaseKitTabRow`: the menu with the tabs that do not fit. */
+  more: string
   /**
    * `BaseKitScopeBreadcrumb`: the button next to a level that lists its
    * siblings. Gets the kind of the level ("customer") when the caller names
@@ -221,6 +223,7 @@ export const BASEKIT_DEFAULTS: BaseKitConfig = {
     check: 'Mark as done',
     uncheck: 'Mark as not done',
     sections: 'Sections',
+    more: 'More',
     scopeSwitch: name => `Switch ${name}`,
     loading: 'Loading…',
     updating: 'Updating…',
